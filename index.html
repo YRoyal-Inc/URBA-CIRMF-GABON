@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URBA — Unité de Recherche en Bactériologie | CIRMF Gabon</title>
+  <meta name="description" content="Site vitrine officiel de l'Unité de Recherche en Bactériologie (URBA) du Centre Interdisciplinaire de Recherches Médicales de Franceville (CIRMF), Gabon." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            urba: {
+              50: '#FAF2F4',
+              100: '#F3DFE5',
+              200: '#E5BCC9',
+              500: '#8F2747',
+              600: '#761E39',
+              700: '#5A172B',
+              800: '#42101F',
+              900: '#2A0A14',
+              950: '#18050B'
+            },
+            tealbio: {
+              400: '#35C6C0',
+              500: '#149B96',
+              600: '#0E7C7B',
+              900: '#0A2E33'
+            },
+            goldaccent: '#C9963B'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --urba-primary: #5A172B;
+      --urba-primary-dark: #3B0E1C;
+      --urba-accent: #0E7C7B;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      background: #FFFFFF;
+      color: #1F242B;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Smooth view transitions */
+    .view-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .view-panel.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero carousel */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+      transition: opacity 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 1.2s ease, visibility 0.9s;
+      z-index: 1;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      z-index: 2;
+    }
+    .hero-slide .slide-bg {
+      transition: transform 7s ease-out;
+    }
+    .hero-slide.active .slide-bg {
+      transform: scale(1.05);
+    }
+    /* MiVEGEC-inspired 5-column vertical assembled strips */
+    .mivegec-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      width: 100%;
+      height: 100%;
+      gap: 3px;
+      background: #1B070E;
+    }
+    .mivegec-strip {
+      position: relative;
+      overflow: hidden;
+      height: 100%;
+    }
+    .mivegec-strip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 1.1s ease, filter 0.6s ease;
+      filter: brightness(0.84) saturate(1.08);
+    }
+    .mivegec-strip:hover img {
+      transform: scale(1.08);
+      filter: brightness(1) saturate(1.15);
+    }
+    .mivegec-strip-tag {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 5, 11, 0.65);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    @media (min-width: 1024px) {
+      .mivegec-strip:hover .mivegec-strip-tag {
+        opacity: 1;
+      }
+    }
+
+    /* Progress bar for autoplay */
+    @keyframes progressFill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .carousel-progress-active {
+      animation: progressFill 6.5s linear forwards;
+    }
+    .carousel-progress-paused {
+      animation-play-state: paused !important;
+    }
+
+    /* Subtle floating bounce for hero down arrow */
+    @keyframes softBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(7px); }
+    }
+    .animate-soft-bounce {
+      animation: softBounce 2.2s ease-in-out infinite;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Horizontal scroll track for Bacteria Universe */
+    .bacteria-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(53, 198, 192, 0.45) rgba(255, 255, 255, 0.08);
+    }
+    .bacteria-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .bacteria-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+    }
+    .bacteria-scroll::-webkit-scrollbar-thumb {
+      background: rgba(53, 198, 192, 0.5);
+      border-radius: 99px;
+    }
+
+    /* Bordeaux Population Health-inspired infinite partner marquee */
+    @keyframes marqueeLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes marqueeRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    .partner-marquee-wrap {
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    }
+    .partner-track-left {
+      display: flex;
+      width: max-content;
+      animation: marqueeLeft 34s linear infinite;
+    }
+    .partner-track-right {
+      display: flex;
+      width: max-content;
+      animation: marqueeRight 38s linear infinite;
+    }
+    .partner-marquee-wrap:hover .partner-track-left,
+    .partner-marquee-wrap:hover .partner-track-right {
+      animation-play-state: paused;
+    }
+    .partner-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .partner-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(90, 23, 43, 0.35);
+      box-shadow: 0 12px 28px rgba(90, 23, 43, 0.09);
+    }
+
+    /* Parallax container */
+    .parallax-bg {
+      background-attachment: fixed;
+      background-position: center;
+      background-size: cover;
+    }
+    @media (max-width: 768px) {
+      .parallax-bg {
+        background-attachment: scroll;
+      }
+    }
+
+    /* Animated morphological bacteria previews */
+    @keyframes microFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(2.5deg); }
+    }
+    @keyframes microWiggle {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      50% { transform: rotate(2.5deg) scale(1.03); }
+    }
+    @keyframes capsulePulse {
+      0%, 100% { opacity: 0.32; transform: scale(1); }
+      50% { opacity: 0.58; transform: scale(1.06); }
+    }
+    @keyframes flagellaWave {
+      0%, 100% { transform: translateX(0) skewY(0deg); }
+      50% { transform: translateX(2px) skewY(4deg); }
+    }
+    .micro-float { animation: microFloat 4.6s ease-in-out infinite; transform-origin: center; }
+    .micro-wiggle { animation: microWiggle 3.8s ease-in-out infinite; transform-origin: center; }
+    .micro-pulse { animation: capsulePulse 3.2s ease-in-out infinite; transform-origin: center; }
+    .micro-flagella { animation: flagellaWave 2.2s ease-in-out infinite; transform-origin: left center; }
+
+    /* Team card hover zoom */
+    .team-card .portrait-img {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .team-card:hover .portrait-img {
+      transform: scale(1.06);
+    }
+
+    /* Custom modal backdrop */
+    .modal-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-overlay .modal-content {
+      transform: translateY(18px) scale(0.98);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-overlay.open .modal-content {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Drawer transition */
+    .nav-drawer {
+      transform: translateX(-100%);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-drawer.open {
+      transform: translateX(0);
+    }
+
+    /* Glass line clamp */
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Large TV / Ultra-wide scaling harmony */
+    @media (min-width: 1920px) {
+      html { font-size: 17px; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-urba-700 selection:text-white">
+
+  <!-- ==================== NAVBAR (AUF style adapted: 3-lines left, logo center, search far right) ==================== -->
+  <header id="main-navbar" class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200/80 transition-all duration-300">
+    <div class="w-full px-4 sm:px-6 lg:px-10 h-20 sm:h-24 flex items-center justify-between">
+      <!-- Left: Hamburger Menu (3 lines) -->
+      <button id="menu-open-btn" type="button" aria-label="Ouvrir le menu de navigation"
+        class="group flex items-center gap-3 py-2 pr-3 pl-1 rounded-lg hover:bg-urba-50 transition-colors focus:outline-none focus:ring-2 focus:ring-urba-700/30">
+        <span class="flex flex-col justify-center gap-1.5 w-7">
+          <span class="block h-0.5 w-7 bg-urba-800 rounded-full transition-transform duration-300 group-hover:translate-x-0.5"></span>
+          <span class="block h-0.5 w-5 bg-urba-700 rounded-full transition-all duration-300 group-hover:w-7"></span>
+          <span class="block h-0.5 w-7 bg-urba-800 rounded-full transition-transform duration-300 group-hover:-translate-x-0.5"></span>
+        </span>
+        <span class="hidden sm:inline text-xs font-semibold tracking-[0.18em] uppercase text-urba-800">Menu</span>
+      </button>
+
+      <!-- Center: URBA Logo -->
+      <button type="button" onclick="navigateTo('accueil', true)" aria-label="Retour à l'accueil URBA"
+        class="flex items-center gap-2 sm:gap-3 focus:outline-none group">
+        <img src="assets/images/urba_logo.png"
+             alt="Logo Unité de Recherche en Bactériologie (URBA) - CIRMF Gabon"
+             class="h-14 sm:h-[4.6rem] lg:h-[5rem] w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
+      </button>
+
+      <!-- Right: Search button far right -->
+      <button id="search-open-btn" type="button" aria-label="Rechercher sur le site"
+        class="flex items-center gap-2 py-2.5 px-3 sm:px-4 rounded-full border border-stone-200 hover:border-urba-700 hover:bg-urba-50 text-urba-800 transition-all focus:outline-none focus:ring-2 focus:ring-urba-700/30">
+        <i data-lucide="search" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+        <span class="hidden md:inline text-xs font-semibold tracking-wider uppercase">Rechercher</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== NAVIGATION DRAWER (Side Menu) ==================== -->
+  <div id="drawer-backdrop" class="fixed inset-0 bg-urba-950/60 backdrop-blur-sm z-[60] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+  <aside id="nav-drawer" aria-label="Menu principal" class="nav-drawer fixed top-0 left-0 bottom-0 w-[88vw] max-w-md bg-white z-[70] shadow-2xl flex flex-col">
+    <div class="px-6 py-5 border-b border-stone-200 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="assets/images/urba_logo.png" alt="URBA" class="h-14 sm:h-16 w-auto object-contain shrink-0" />
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-urba-700">CIRMF — Franceville</p>
+          <p class="text-xs text-stone-500">Bactériologie &amp; One Health</p>
+        </div>
+      </div>
+      <button id="menu-close-btn" type="button" aria-label="Fermer le menu"
+        class="w-10 h-10 rounded-full flex items-center justify-center text-stone-500 hover:bg-urba-50 hover:text-urba-800 transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+      <div>
+        <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-stone-400 mb-3">Navigation principale</p>
+        <ul class="space-y-1">
+          <li>
+            <button type="button" onclick="navJump('accueil', 'hero-section')" class="w-full text-left flex items-center justify-between py-2.5 px-3 rounded-lg text-stone-800 font-medium hover:bg-urba-50 hover:text-urba-700 transition-colors">
+              <span>Accueil</span><i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="navJump('accueil', 'qui-sommes-nous')" class="w-full text-left flex items-center justify-between py-2.5 px-3 rounded-lg text-stone-800 font-medium hover:bg-urba-50 hover:text-urba-700 transition-colors">
+              <span>Qui sommes-nous ?</span><i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="navJump('accueil', 'indicateurs')" class="w-full text-left flex items-center justify-between py-2.5 px-3 rounded-lg text-stone-800 font-medium hover:bg-urba-50 hover:text-urba-700 transition-colors">
+              <span>Indicateurs clés</span><i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="navJump('accueil', 'mot-directeur')" class="w-full text-left flex items-center justify-between py-2.5 px-3 rounded-lg text-stone-800 font-medium hover:bg-urba-50 hover:text-urba-700 transition-colors">
+              <span>Mot du chef de l'Unité</span><i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="navJump('accueil', 'univers-bacterio')" class="w-full text-left flex items-center justify-between py-2.5 px-3 rounded-lg text-stone-800 font-medium hover:bg-urba-50 hover:text-urba-700 transition-colors">
+              <span>Univers Bactériologique 3D</span><i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="navJump('accueil', 'equipe-apercu')" class="w-full text-left flex items-center justify-between py-2.5 px-3 rounded-lg text-stone-800 font-medium hover:bg-urba-50 hover:text-urba-700 transition-colors">
+              <span>Direction &amp; Chercheurs</span><i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="navJump('accueil', 'a-la-une')" class="w-full text-left flex items-center justify-between py-2.5 px-3 rounded-lg text-stone-800 font-medium hover:bg-urba-50 hover:text-urba-700 transition-colors">
+              <span>À la une &amp; Publications</span><i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="navJump('accueil', 'partenaires')" class="w-full text-left flex items-center justify-between py-2.5 px-3 rounded-lg text-stone-800 font-medium hover:bg-urba-50 hover:text-urba-700 transition-colors">
+              <span>Nos partenaires</span><i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="pt-4 border-t border-stone-100">
+        <p class="text-[10px] font-bold tracking-[0.2em] uppercase text-stone-400 mb-3">Espaces dédiés</p>
+        <div class="space-y-2">
+          <button type="button" onclick="closeDrawer(); openTeamPage();"
+            class="w-full flex items-center gap-3 p-3 rounded-xl bg-urba-50 hover:bg-urba-100 text-urba-800 transition-colors">
+            <span class="w-9 h-9 rounded-lg bg-urba-700 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-4 h-4"></i>
+            </span>
+            <div class="text-left">
+              <p class="text-sm font-semibold">Toute l'équipe URBA</p>
+              <p class="text-xs text-urba-700/80">25 membres · Biographies complètes</p>
+            </div>
+          </button>
+          <button type="button" onclick="closeDrawer(); openArticleById(articlesData[0].id);"
+            class="w-full flex items-center gap-3 p-3 rounded-xl bg-stone-50 hover:bg-stone-100 text-stone-800 transition-colors">
+            <span class="w-9 h-9 rounded-lg bg-tealbio-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+            </span>
+            <div class="text-left">
+              <p class="text-sm font-semibold">Dernière publication</p>
+              <p class="text-xs text-stone-500">PLoS One · Antibiorésistance 2026</p>
+            </div>
+          </button>
+          <button type="button" onclick="closeDrawer(); openContactModal();"
+            class="w-full flex items-center gap-3 p-3 rounded-xl bg-stone-50 hover:bg-stone-100 text-stone-800 transition-colors">
+            <span class="w-9 h-9 rounded-lg bg-stone-800 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+            </span>
+            <div class="text-left">
+              <p class="text-sm font-semibold">Prendre contact</p>
+              <p class="text-xs text-stone-500">Collaboration, stage, information</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="px-6 py-4 bg-urba-900 text-white/80 text-xs flex items-center justify-between">
+      <span>BP 769, Franceville — Gabon</span>
+      <span class="text-goldaccent font-semibold">One Health</span>
+    </div>
+  </aside>
+
+  <!-- ==================== SEARCH OVERLAY ==================== -->
+  <div id="search-modal" class="modal-overlay fixed inset-0 z-[80] bg-urba-950/75 backdrop-blur-md flex items-start justify-center pt-20 sm:pt-28 px-4">
+    <div class="modal-content w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-stone-200 flex items-center gap-3">
+        <i data-lucide="search" class="w-5 h-5 text-urba-700 shrink-0"></i>
+        <input id="global-search-input" type="text" autocomplete="off"
+          placeholder="Rechercher un chercheur, une bactérie, un pôle, une publication…"
+          class="flex-1 text-base sm:text-lg text-stone-900 placeholder:text-stone-400 focus:outline-none" />
+        <button id="search-close-btn" type="button" aria-label="Fermer la recherche"
+          class="p-2 rounded-full hover:bg-stone-100 text-stone-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="px-4 py-2.5 bg-stone-50 border-b border-stone-100 flex flex-wrap gap-2 text-xs">
+        <span class="text-stone-500 self-center">Suggestions :</span>
+        <button type="button" onclick="quickSearch('Ngoubangoye')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 hover:border-urba-700 text-stone-700">Ngoubangoye</button>
+        <button type="button" onclick="quickSearch('Escherichia')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 hover:border-urba-700 text-stone-700">E. coli</button>
+        <button type="button" onclick="quickSearch('Tuberculose')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 hover:border-urba-700 text-stone-700">Tuberculose</button>
+        <button type="button" onclick="quickSearch('One Health')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 hover:border-urba-700 text-stone-700">One Health</button>
+        <button type="button" onclick="quickSearch('RAM')" class="px-2.5 py-1 rounded-full bg-white border border-stone-200 hover:border-urba-700 text-stone-700">RAM</button>
+      </div>
+      <div id="global-search-results" class="max-h-[55vh] overflow-y-auto p-4 space-y-2">
+        <p class="text-sm text-stone-500 text-center py-8">Tapez un mot-clé pour explorer les membres, bactéries et publications de l'URBA.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN VIEW 1: ACCUEIL ==================== -->
+  <main id="view-accueil" class="view-panel active pt-20 sm:pt-24">
+
+    <!-- ===== 1. HERO CAROUSEL (14 slides incl. 4 MiVEGEC-inspired 5-strip vertical assemblies) ===== -->
+    <section id="hero-section" class="relative w-full h-[78vh] min-h-[520px] max-h-[860px] bg-urba-950 overflow-hidden select-none">
+      <div id="carousel-slides" class="relative w-full h-full">
+        <!-- Rendered dynamically by JS for clean management of 14 slides -->
+      </div>
+
+      <!-- Left/Right Arrows -->
+      <button id="carousel-prev" type="button" aria-label="Diapositive précédente"
+        class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/35 hover:bg-urba-700 text-white backdrop-blur-sm border border-white/20 flex items-center justify-center transition-all">
+        <i data-lucide="chevron-left" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+      </button>
+      <button id="carousel-next" type="button" aria-label="Diapositive suivante"
+        class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/35 hover:bg-urba-700 text-white backdrop-blur-sm border border-white/20 flex items-center justify-center transition-all">
+        <i data-lucide="chevron-right" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+      </button>
+
+      <!-- Bottom controls: counter, dots, pause/play + down arrow -->
+      <div class="absolute bottom-5 sm:bottom-7 left-0 right-0 z-20 px-4 sm:px-10 flex items-end justify-between gap-4">
+        <div class="flex items-center gap-3 sm:gap-4 bg-black/35 backdrop-blur-md border border-white/15 rounded-full px-3.5 py-2 text-white">
+          <span id="carousel-counter" class="text-xs font-bold tracking-widest tabular-nums">01 / 14</span>
+          <div class="hidden sm:block w-24 h-1 bg-white/25 rounded-full overflow-hidden">
+            <div id="carousel-progress-bar" class="h-full bg-goldaccent"></div>
+          </div>
+          <button id="carousel-toggle-play" type="button" aria-label="Mettre en pause ou relancer le carrousel"
+            class="w-6 h-6 rounded-full hover:bg-white/20 flex items-center justify-center transition-colors">
+            <i id="carousel-play-icon" data-lucide="pause" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Down arrow (AUF style) -->
+        <button type="button" onclick="scrollToId('qui-sommes-nous')" aria-label="Défiler vers la section suivante"
+          class="animate-soft-bounce w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white text-white hover:text-urba-800 backdrop-blur-md border border-white/40 flex items-center justify-center transition-colors shadow-lg">
+          <i data-lucide="arrow-down" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Compact indicators on desktop -->
+        <div id="carousel-dots" class="hidden md:flex items-center gap-1.5 bg-black/30 backdrop-blur-sm rounded-full px-3 py-2 border border-white/15"></div>
+      </div>
+    </section>
+
+    <!-- ===== 2. QUI SOMMES-NOUS (AUF style + CIRMF Aerial photo on right, no button) ===== -->
+    <section id="qui-sommes-nous" class="relative py-20 lg:py-28 bg-white overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div class="lg:col-span-6 reveal">
+            <span class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-urba-700 mb-4">
+              <span class="w-8 h-0.5 bg-urba-700"></span>
+              Centre Interdisciplinaire de Recherches Médicales de Franceville
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-urba-900 leading-tight mb-6">
+              Qui sommes-nous ?
+            </h2>
+            <div class="space-y-4 text-stone-600 text-base sm:text-[1.04rem] leading-relaxed">
+              <p>
+                L’<strong>Unité de Recherche en Bactériologie (URBA)</strong> est une unité du Centre Interdisciplinaire de Recherches Médicales de Franceville (CIRMF), dont les activités portent sur l’étude des agents pathogènes bactériens et leur impact sur la santé publique, dans une approche intégrée de type <em class="text-urba-800 font-medium">One Health</em> (Une seule santé).
+              </p>
+              <p>
+                Dans un contexte mondial marqué par la progression préoccupante de la résistance aux antimicrobiens (RAM), qui menace l’efficacité des traitements anti-infectieux et fait peser le risque d’un avenir où les infections bactériennes deviendraient plus difficiles à traiter, l’URBA développe ses activités à l’interface de la recherche fondamentale, de la recherche appliquée et de la microbiologie médicale.
+              </p>
+              <p>
+                Ses travaux s’articulent autour de plusieurs axes complémentaires : la surveillance et la caractérisation des agents pathogènes bactériens d’intérêt en santé publique, l’étude de la circulation et de la dynamique de la résistance aux antimicrobiens dans les milieux communautaires, hospitaliers, environnementaux et vétérinaires, ainsi que la recherche de nouvelles molécules à potentiel thérapeutique.
+              </p>
+              <p>
+                À travers cette approche intégrée, l’URBA contribue à une meilleure compréhension des interactions entre les bactéries pathogènes, leurs environnements et les populations humaines et animales, tout en participant au développement de stratégies innovantes de prévention, de surveillance et de lutte contre les infections bactériennes et la résistance aux antimicrobiens.
+              </p>
+            </div>
+
+            <!-- Subtle compact structure tags (7 pôles, 2 cellules) -->
+            <div class="mt-8 pt-6 border-t border-stone-200 flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-full bg-urba-50 text-urba-800 text-xs font-semibold">RAM Humain</span>
+              <span class="px-3 py-1.5 rounded-full bg-urba-50 text-urba-800 text-xs font-semibold">RAM Faune sauvage &amp; Env.</span>
+              <span class="px-3 py-1.5 rounded-full bg-urba-50 text-urba-800 text-xs font-semibold">Mycobacterium</span>
+              <span class="px-3 py-1.5 rounded-full bg-urba-50 text-urba-800 text-xs font-semibold">Flore bactérienne &amp; Mycologie</span>
+              <span class="px-3 py-1.5 rounded-full bg-tealbio-600/10 text-tealbio-600 text-xs font-semibold">One Health</span>
+              <span class="px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 text-xs font-semibold">Prestations des eaux</span>
+              <span class="px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 text-xs font-semibold">Pôle des Ingénieurs</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 reveal flex flex-col gap-5 lg:pt-1">
+            <div class="relative rounded-2xl overflow-hidden shadow-xl border border-stone-200/80">
+              <img src="assets/images/cirmf_aerial.jpg"
+                   alt="Vue aérienne du bâtiment principal du CIRMF à Franceville, Gabon"
+                   class="w-full h-auto object-cover aspect-[16/10]" />
+              <div class="absolute inset-0 bg-gradient-to-t from-urba-950/65 via-transparent to-transparent"></div>
+              <div class="absolute bottom-4 left-5 right-5 text-white">
+                <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80">Franceville, Haut-Ogooué · Gabon</p>
+                <p class="text-sm sm:text-base font-medium mt-0.5">Vue aérienne du bâtiment principal du CIRMF</p>
+              </div>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden shadow-xl border border-stone-200/80">
+              <img src="assets/images/hero_lab.jpg"
+                   alt="Laboratoire de recherche en bactériologie et microbiologie médicale au CIRMF"
+                   class="w-full h-auto object-cover aspect-[16/10]" />
+              <div class="absolute inset-0 bg-gradient-to-t from-urba-950/65 via-transparent to-transparent"></div>
+              <div class="absolute bottom-4 left-5 right-5 text-white">
+                <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80">Plateau technique · Approche One Health</p>
+                <p class="text-sm sm:text-base font-medium mt-0.5">Microbiologie médicale, surveillance et recherche appliquée</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. INDICATEURS CLÉS (5 KPIs) ===== -->
+    <section id="indicateurs" class="py-16 lg:py-20 bg-urba-800 text-white relative overflow-hidden">
+      <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 20% 25%, #35C6C0 0%, transparent 40%), radial-gradient(circle at 80% 75%, #C9963B 0%, transparent 45%);"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+        <div class="text-center mb-12 reveal">
+          <p class="text-xs font-bold tracking-[0.22em] uppercase text-goldaccent mb-2">Chiffres clés de l'Unité</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold">L'URBA en un coup d'œil</h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-8 text-center">
+          <div class="reveal p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <p class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-goldaccent tabular-nums counter" data-target="67" data-suffix="+">0</p>
+            <p class="mt-2 text-xs sm:text-sm text-white/85 font-medium leading-snug">Travaux &amp; Publications</p>
+          </div>
+          <div class="reveal p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <p class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-tealbio-400 tabular-nums counter" data-target="25" data-suffix="+">0</p>
+            <p class="mt-2 text-xs sm:text-sm text-white/85 font-medium leading-snug">Bactéries &amp; espèces recensées</p>
+          </div>
+          <div class="reveal p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <p class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tabular-nums counter" data-target="25" data-suffix="">0</p>
+            <p class="mt-2 text-xs sm:text-sm text-white/85 font-medium leading-snug">Membres de l'Unité</p>
+          </div>
+          <div class="reveal p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <p class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-goldaccent tabular-nums counter" data-target="7" data-suffix="">0</p>
+            <p class="mt-2 text-xs sm:text-sm text-white/85 font-medium leading-snug">Pôles scientifiques &amp; techniques</p>
+          </div>
+          <div class="col-span-2 sm:col-span-1 reveal p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+            <p class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-tealbio-400 tabular-nums counter" data-target="2" data-suffix="">0</p>
+            <p class="mt-2 text-xs sm:text-sm text-white/85 font-medium leading-snug">Cellules transversales</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. MOT DU CHEF DE L'UNITÉ ===== -->
+    <section id="mot-directeur" class="py-20 lg:py-28 bg-stone-50 relative overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          <!-- Portrait clickable to bio -->
+          <div class="lg:col-span-4 reveal">
+            <button type="button" onclick="openMemberModal('ngoubangoye')"
+              class="group block w-full max-w-sm mx-auto text-left focus:outline-none">
+              <div class="relative rounded-2xl overflow-hidden shadow-xl border-4 border-white aspect-[4/5] bg-stone-200">
+                <img src="assets/images/m1.jpg"
+                     alt="Pr. Barthélémy NGOUBANGOYE, Chef de l'Unité de Recherche en Bactériologie"
+                     class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-gradient-to-t from-urba-950/80 via-transparent to-transparent opacity-90"></div>
+                <div class="absolute bottom-5 left-5 right-5 text-white">
+                  <p class="font-serif text-xl font-bold group-hover:text-goldaccent transition-colors">Pr. Barthélémy NGOUBANGOYE</p>
+                  <p class="text-xs text-white/85 mt-1">Maître de recherche CAMES · Chef de l'URBA</p>
+                  <span class="inline-flex items-center gap-1.5 mt-3 text-[11px] font-semibold uppercase tracking-wider text-goldaccent">
+                    Voir la biographie <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                  </span>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Editorial message -->
+          <div class="lg:col-span-8 reveal">
+            <span class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-urba-700 mb-3">
+              <span class="w-8 h-0.5 bg-urba-700"></span>
+              Message institutionnel
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-urba-900 mb-6">
+              Mot du chef de l’Unité
+            </h2>
+
+            <div class="relative pl-5 sm:pl-7 border-l-4 border-urba-700 space-y-4 text-stone-700 text-base sm:text-[1.03rem] leading-relaxed">
+              <p>
+                Les bactéries comptent parmi les organismes les plus ubiquistes de notre planète. Leur remarquable capacité d’adaptation leur permet de coloniser une grande diversité d’environnements, des écosystèmes marins profonds aux milieux associés aux êtres vivants, y compris dans des conditions extrêmes, parfois incompatibles avec la vie humaine. Cette extraordinaire plasticité biologique constitue un atout majeur pour leur survie et leur évolution. Toutefois, certaines bactéries sont capables de développer des interactions délétères avec leurs hôtes et de provoquer des infections qui affectent aussi bien la santé humaine que la santé animale. La lutte contre les infections bactériennes représente ainsi un défi permanent pour la santé publique mondiale.
+              </p>
+              <p>
+                Dans ce contexte, préserver l’efficacité des antibiotiques et développer de nouvelles alternatives thérapeutiques sont devenus des enjeux scientifiques et sanitaires majeurs. C’est dans cette perspective que l’Unité de Recherche en Bactériologie (URBA) du CIRMF inscrit ses missions et ses activités scientifiques.
+              </p>
+              <p>
+                La surveillance et la caractérisation des agents pathogènes bactériens d’intérêt en santé publique, l’étude de la circulation et de la dynamique de la résistance aux antimicrobiens dans les écosystèmes humains, animaux et environnementaux, ainsi que la recherche de nouvelles molécules à potentiel thérapeutique constituent les principaux axes de ses travaux. Bien au-delà de simples objectifs de recherche, ces activités traduisent un engagement scientifique au service de la préservation de l’efficacité des traitements anti-infectieux et de la santé globale, selon une approche intégrée <em>One Health</em> (Une seule santé). Pour atteindre cet engagement, nous avons besoin de votre soutien, de vos suggestions ou de vos propositions de collaboration.
+              </p>
+            </div>
+
+            <div class="mt-7 flex flex-wrap items-center justify-between gap-4">
+              <button type="button" onclick="openMemberModal('ngoubangoye')"
+                class="group text-left focus:outline-none">
+                <p class="font-serif text-lg font-bold text-urba-800 group-hover:text-urba-600 underline decoration-urba-200 underline-offset-4 transition-colors">
+                  Pr. Barthélémy NGOUBANGOYE
+                </p>
+                <p class="text-xs text-stone-500">Chef de l’Unité de Recherche en Bactériologie · Responsable du Pôle RAM Faune sauvage &amp; Environnement</p>
+              </button>
+              <button type="button" onclick="openMemberModal('ngoubangoye')"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-urba-700 hover:bg-urba-800 text-white text-sm font-semibold transition-all shadow-sm hover:shadow-md">
+                <span>Consulter sa biographie</span>
+                <i data-lucide="user-round" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5. UNIVERS BACTÉRIOLOGIQUE (3D Three.js + Parallax + Horizontal Scroll) ===== -->
+    <section id="univers-bacterio" class="relative py-24 lg:py-32 text-white overflow-hidden bg-[#120714]">
+      <!-- Background parallax macro image -->
+      <div class="parallax-bg absolute inset-0 opacity-35"
+           style="background-image: url('assets/images/hero_bacteria.jpg');"></div>
+      <!-- Gradient veil for readability & contemplative atmosphere -->
+      <div class="absolute inset-0 bg-gradient-to-b from-[#180611]/90 via-[#0C1D24]/70 to-[#14050D]/95"></div>
+      <!-- Live 3D Three.js canvas layer -->
+      <div id="three-bacteria-container" class="absolute inset-0 z-[2] pointer-events-auto"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="max-w-3xl mb-12 reveal">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tealbio-400/15 border border-tealbio-400/35 text-tealbio-400 text-xs font-bold tracking-[0.18em] uppercase mb-4">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            Expérience interactive 3D · Échelle microscopique
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4">
+            L’Univers Bactériologique
+          </h2>
+          <p class="text-white/80 text-base sm:text-lg leading-relaxed">
+            Invisibles à l’œil nu mais essentielles à la vie sur Terre, les bactéries forment un monde d’une beauté et d’une intelligence biologique fascinantes. Déplacez votre curseur pour explorer leur ballet en trois dimensions, puis parcourez celles que nos chercheurs étudient avec passion à Franceville.
+          </p>
+        </div>
+
+        <!-- Horizontal controls -->
+        <div class="flex items-center justify-between gap-4 mb-5">
+          <p class="text-xs sm:text-sm text-tealbio-400/90 font-medium flex items-center gap-2">
+            <i data-lucide="move-horizontal" class="w-4 h-4"></i>
+            Faites défiler horizontalement pour découvrir les espèces emblématiques
+          </p>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="scrollBacteria(-360)" aria-label="Défiler vers la gauche"
+              class="w-10 h-10 rounded-full bg-white/10 hover:bg-tealbio-500 border border-white/20 flex items-center justify-center transition-colors">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <button type="button" onclick="scrollBacteria(360)" aria-label="Défiler vers la droite"
+              class="w-10 h-10 rounded-full bg-white/10 hover:bg-tealbio-500 border border-white/20 flex items-center justify-center transition-colors">
+              <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Horizontal bacteria gallery -->
+        <div id="bacteria-track" class="bacteria-scroll flex gap-5 overflow-x-auto pb-6 snap-x snap-mandatory">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Interactive mood badge / microscope toggle -->
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-white/70">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-tealbio-400 animate-pulse"></span>
+            <span>Simulation 3D contemplative active — déplacez la souris ou touchez l’écran</span>
+          </div>
+          <button type="button" id="toggle-3d-speed" class="px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium transition-colors">
+            Ralentir le mouvement 3D
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 6. NOTRE ÉQUIPE (6 premiers membres : Directeur + 5 chercheurs permanents) ===== -->
+    <section id="equipe-apercu" class="py-20 lg:py-28 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-urba-700 mb-3">
+              <span class="w-8 h-0.5 bg-urba-700"></span>
+              Direction &amp; Chercheurs permanents
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-urba-900">
+              Les visages de la recherche
+            </h2>
+            <p class="text-stone-600 mt-3 text-base sm:text-lg">
+              Découvrez le chef d’unité et les cinq chercheurs permanents qui animent les pôles scientifiques et techniques de l’URBA au quotidien.
+            </p>
+          </div>
+          <button type="button" onclick="openTeamPage()"
+            class="self-start md:self-auto inline-flex items-center gap-2 text-sm font-semibold text-urba-700 hover:text-urba-900 border-b-2 border-urba-700 pb-1 transition-colors">
+            <span>Voir les 25 membres</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="home-team-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8">
+          <!-- Populated dynamically with first 6 members -->
+        </div>
+
+        <!-- Compelling CTA to full team interface -->
+        <div class="mt-16 reveal">
+          <div class="rounded-3xl bg-gradient-to-r from-urba-900 via-urba-700 to-urba-800 p-8 sm:p-10 lg:p-12 text-white flex flex-col lg:flex-row items-center justify-between gap-8 shadow-xl relative overflow-hidden">
+            <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-tealbio-400/15 to-transparent pointer-events-none"></div>
+            <div class="relative z-10 text-center lg:text-left max-w-2xl">
+              <p class="text-xs font-bold uppercase tracking-[0.2em] text-goldaccent mb-2">Une équipe pluridisciplinaire</p>
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold">Chercheurs, ingénieurs, techniciens, doctorants et étudiants en Master</h3>
+              <p class="text-white/80 mt-2 text-sm sm:text-base">Explorez l’ensemble des 25 membres qui font rayonner la bactériologie et l’approche One Health au Gabon.</p>
+            </div>
+            <button type="button" onclick="openTeamPage()"
+              class="relative z-10 group shrink-0 inline-flex items-center gap-3 px-7 py-4 rounded-full bg-white text-urba-800 hover:bg-goldaccent hover:text-urba-950 font-bold text-sm sm:text-base transition-all shadow-lg hover:scale-[1.03]">
+              <span>Explorer toute l’équipe</span>
+              <span class="w-7 h-7 rounded-full bg-urba-100 group-hover:bg-urba-950/10 flex items-center justify-center transition-colors">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 7. À LA UNE (AUF style: publications, annonces, événements) ===== -->
+    <section id="a-la-une" class="py-20 lg:py-28 bg-stone-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal">
+          <div>
+            <span class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-urba-700 mb-3">
+              <span class="w-8 h-0.5 bg-urba-700"></span>
+              Actualités scientifiques
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-urba-900">
+              À la une
+            </h2>
+          </div>
+
+          <!-- Filter pills -->
+          <div id="news-filters" class="flex flex-wrap gap-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div id="news-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 8. PARTENAIRES (animation type Bordeaux Population Health) ===== -->
+    <section id="partenaires" class="py-20 lg:py-24 bg-white border-t border-stone-200/70 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mb-12 text-center reveal">
+        <span class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-urba-700 mb-3">
+          Réseau &amp; Collaborations
+        </span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-urba-900">
+          Nos partenaires scientifiques &amp; académiques
+        </h2>
+        <p class="text-stone-600 mt-3 max-w-2xl mx-auto text-sm sm:text-base">
+          Des collaborations nationales, régionales et internationales au cœur de la formation doctorale, de la surveillance microbiologique et de l’approche <em>One Health</em>.
+        </p>
+      </div>
+
+      <div class="space-y-5">
+        <div class="partner-marquee-wrap">
+          <div id="partner-track-1" class="partner-track-left gap-5 px-3"></div>
+        </div>
+        <div class="partner-marquee-wrap">
+          <div id="partner-track-2" class="partner-track-right gap-5 px-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MAIN VIEW 2: TOUTE L'ÉQUIPE ==================== -->
+  <section id="view-equipe" class="view-panel pt-24 sm:pt-28 pb-24 bg-stone-50 min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <!-- Breadcrumb / Return -->
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <button type="button" onclick="navigateTo('accueil', true)"
+          class="inline-flex items-center gap-2 text-sm font-semibold text-urba-700 hover:text-urba-900 transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Retour à l’accueil</span>
+        </button>
+        <div class="text-xs text-stone-500 flex items-center gap-2">
+          <span>Accueil</span> <i data-lucide="chevron-right" class="w-3 h-3"></i> <span class="font-semibold text-urba-800">Toute l’équipe</span>
+        </div>
+      </div>
+
+      <!-- Banner -->
+      <div class="rounded-3xl bg-urba-900 text-white p-8 sm:p-12 mb-10 relative overflow-hidden shadow-xl">
+        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 85% 20%, #35C6C0 0%, transparent 45%), radial-gradient(circle at 15% 85%, #C9963B 0%, transparent 45%);"></div>
+        <div class="relative z-10 max-w-3xl">
+          <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-goldaccent mb-3">Annuaire officiel · 25 membres</span>
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-3">Toute l’équipe de l’URBA</h1>
+          <p class="text-white/80 text-base sm:text-lg leading-relaxed">
+            Cliquez sur <strong>« Voir la biographie »</strong> pour ouvrir la fiche complète de chaque membre : spécialité, pôle de rattachement, présentation, sujet de recherche et coordonnées.
+          </p>
+        </div>
+      </div>
+
+      <!-- Filters & Search -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-stone-200/80 mb-10 space-y-4">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="team-search-input" type="text" placeholder="Filtrer par nom, spécialité, bactérie, pôle…"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200 focus:border-urba-700 focus:ring-2 focus:ring-urba-700/15 focus:outline-none text-sm" />
+          </div>
+          <select id="team-pole-filter" class="px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-sm text-stone-700 focus:border-urba-700 focus:outline-none">
+            <option value="all">Tous les pôles</option>
+            <option value="RAM Humain">Pôle RAM Humain</option>
+            <option value="RAM Faune">Pôle RAM Faune sauvage &amp; Env.</option>
+            <option value="Mycobacterium">Pôle Mycobacterium</option>
+            <option value="One Health">Pôle One Health</option>
+            <option value="Flore bactérienne">Pôle Flore bactérienne &amp; Mycologie</option>
+            <option value="Prestations des eaux">Pôle Prestations des eaux</option>
+            <option value="Ingénieurs">Pôle des Ingénieurs</option>
+          </select>
+        </div>
+        <div id="team-category-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <p id="team-count-label" class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-5"></p>
+      <div id="full-team-container" class="space-y-14"></div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN VIEW 3: ARTICLE DETAIL ==================== -->
+  <section id="view-article" class="view-panel pt-24 sm:pt-28 pb-24 bg-white min-h-screen">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <button type="button" onclick="navJump('accueil', 'a-la-une')"
+          class="inline-flex items-center gap-2 text-sm font-semibold text-urba-700 hover:text-urba-900 transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Retour à « À la une »</span>
+        </button>
+        <div class="text-xs text-stone-500 flex items-center gap-2">
+          <span>Accueil</span> <i data-lucide="chevron-right" class="w-3 h-3"></i>
+          <span>À la une</span> <i data-lucide="chevron-right" class="w-3 h-3"></i>
+          <span class="font-semibold text-urba-800">Lecture intégrale</span>
+        </div>
+      </div>
+      <article id="article-detail-content"></article>
+
+      <div class="mt-16 pt-10 border-t border-stone-200">
+        <h3 class="font-serif text-2xl font-bold text-urba-900 mb-6">Autres publications &amp; actualités</h3>
+        <div id="related-articles-grid" class="grid sm:grid-cols-2 gap-6"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER (AUF style + Newsletter LEFT, Contact RIGHT, Copyright only) ==================== -->
+  <footer class="bg-urba-950 text-white pt-16 pb-10 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 10% 10%, #C9963B 0%, transparent 35%), radial-gradient(circle at 90% 80%, #149B96 0%, transparent 40%);"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+
+      <!-- Top newsletter (LEFT) & Contact CTA (RIGHT) row -->
+      <div class="rounded-3xl bg-white/5 border border-white/10 p-6 sm:p-8 mb-14 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-8">
+        <!-- Left: Newsletter subscription -->
+        <div class="flex-1 max-w-xl">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-goldaccent mb-1.5">Restez informé</p>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold mb-2">Inscrivez-vous à notre lettre d’information</h3>
+          <p class="text-sm text-white/70 mb-4">Recevez les nouvelles publications, appels à projets et actualités de l’URBA directement par e-mail.</p>
+          <form id="newsletter-form" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="newsletter-email" type="email" required placeholder="votre.nom@institution.org"
+              class="flex-1 px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-white/45 focus:outline-none focus:border-goldaccent text-sm" />
+            <button type="submit"
+              class="px-6 py-3 rounded-xl bg-goldaccent hover:bg-[#d8a54a] text-urba-950 font-bold text-sm transition-colors whitespace-nowrap">
+              S’inscrire
+            </button>
+          </form>
+          <div id="newsletter-feedback" class="hidden mt-3 p-3 rounded-xl bg-tealbio-600/25 border border-tealbio-400/40 text-tealbio-400 text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- Right: Contact button opening modal -->
+        <div class="lg:text-right flex flex-col items-start lg:items-end justify-center shrink-0">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-white/60 mb-1.5">Collaboration &amp; Renseignements</p>
+          <p class="text-sm text-white/80 mb-4 max-w-xs">Une question scientifique, une proposition de partenariat ou une demande de stage ?</p>
+          <button type="button" onclick="openContactModal()"
+            class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-urba-900 hover:bg-tealbio-400 hover:text-urba-950 font-bold text-sm transition-all shadow-lg">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Prendre contact</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main footer sitemap grid (AUF style) -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+        <!-- Brand summary -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="inline-block">
+            <img src="assets/images/urba_logo_white.png"
+                 alt="URBA — CIRMF Gabon" class="h-24 sm:h-28 w-auto object-contain" />
+          </div>
+          <p class="text-sm text-white/75 leading-relaxed">
+            Unité de Recherche en Bactériologie du Centre Interdisciplinaire de Recherches Médicales de Franceville (CIRMF). Une recherche d’excellence dédiée à la surveillance des agents pathogènes bactériens, à la lutte contre la résistance aux antimicrobiens et à l’approche <em>One Health</em>.
+          </p>
+          <p class="text-xs text-white/55">BP 769, Franceville — Haut-Ogooué, Gabon</p>
+        </div>
+
+        <!-- Column 1 -->
+        <div class="lg:col-span-2">
+          <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-goldaccent mb-4">L’Unité</h4>
+          <ul class="space-y-2.5 text-sm text-white/75">
+            <li><button type="button" onclick="navJump('accueil', 'hero-section')" class="hover:text-white transition-colors">Accueil</button></li>
+            <li><button type="button" onclick="navJump('accueil', 'qui-sommes-nous')" class="hover:text-white transition-colors">Qui sommes-nous ?</button></li>
+            <li><button type="button" onclick="navJump('accueil', 'indicateurs')" class="hover:text-white transition-colors">Indicateurs clés</button></li>
+            <li><button type="button" onclick="navJump('accueil', 'mot-directeur')" class="hover:text-white transition-colors">Mot du chef de l’Unité</button></li>
+          </ul>
+        </div>
+
+        <!-- Column 2 -->
+        <div class="lg:col-span-3">
+          <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-goldaccent mb-4">Science &amp; Équipe</h4>
+          <ul class="space-y-2.5 text-sm text-white/75">
+            <li><button type="button" onclick="navJump('accueil', 'univers-bacterio')" class="hover:text-white transition-colors">Univers Bactériologique 3D</button></li>
+            <li><button type="button" onclick="navJump('accueil', 'equipe-apercu')" class="hover:text-white transition-colors">Direction &amp; Chercheurs</button></li>
+            <li><button type="button" onclick="openTeamPage()" class="hover:text-white transition-colors">Toute l’équipe (25 membres)</button></li>
+            <li><button type="button" onclick="openTeamPage('Doctorants')" class="hover:text-white transition-colors">Doctorants &amp; Masters</button></li>
+          </ul>
+        </div>
+
+        <!-- Column 3 -->
+        <div class="lg:col-span-3">
+          <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-goldaccent mb-4">Ressources &amp; Réseau</h4>
+          <ul class="space-y-2.5 text-sm text-white/75">
+            <li><button type="button" onclick="navJump('accueil', 'a-la-une')" class="hover:text-white transition-colors">À la une &amp; Actualités</button></li>
+            <li><button type="button" onclick="openArticleById(articlesData[0].id)" class="hover:text-white transition-colors">Dernière publication (PLoS One)</button></li>
+            <li><button type="button" onclick="navJump('accueil', 'partenaires')" class="hover:text-white transition-colors">Partenaires scientifiques</button></li>
+            <li><button type="button" onclick="openContactModal()" class="hover:text-white transition-colors">Formulaire de contact</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Copyright ONLY (per user instruction: remove legal notices / privacy policy) -->
+      <div class="pt-7 text-center text-xs sm:text-sm text-white/60">
+        © 2026 Unité de Recherche en Bactériologie (URBA) — Centre Interdisciplinaire de Recherches Médicales de Franceville (CIRMF), Gabon. Tous droits réservés.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== BACK TO TOP FLOATING ARROW ==================== -->
+  <button id="back-to-top" type="button" aria-label="Remonter en haut de la page"
+    class="fixed bottom-6 right-5 sm:right-8 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-urba-700 hover:bg-urba-900 text-white shadow-xl border border-white/20 flex items-center justify-center opacity-0 pointer-events-none translate-y-4 transition-all duration-300">
+    <i data-lucide="arrow-up" class="w-5 h-5"></i>
+  </button>
+
+  <!-- ==================== MEMBER BIOGRAPHY MODAL (Info-bulle) ==================== -->
+  <div id="member-modal" class="modal-overlay fixed inset-0 z-[90] bg-urba-950/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
+    <div class="modal-content w-full max-w-3xl max-h-[90vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="relative bg-gradient-to-r from-urba-900 to-urba-700 p-6 sm:p-8 text-white shrink-0">
+        <button id="member-modal-close" type="button" aria-label="Fermer la biographie"
+          class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div id="member-modal-header" class="flex flex-col sm:flex-row items-center sm:items-end gap-5"></div>
+      </div>
+      <div id="member-modal-body" class="overflow-y-auto p-6 sm:p-8 space-y-6 text-stone-700"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CONTACT MODAL (Info-bulle with auto-receipt) ==================== -->
+  <div id="contact-modal" class="modal-overlay fixed inset-0 z-[90] bg-urba-950/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
+    <div class="modal-content w-full max-w-xl max-h-[92vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="bg-urba-800 text-white px-6 sm:px-8 py-6 flex items-start justify-between gap-4">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-goldaccent mb-1">URBA · CIRMF Gabon</p>
+          <h3 class="font-serif text-2xl font-bold">Prendre contact</h3>
+          <p class="text-xs sm:text-sm text-white/75 mt-1">Un accusé de réception automatique vous est confirmé dès l’envoi.</p>
+        </div>
+        <button id="contact-modal-close" type="button" aria-label="Fermer le formulaire de contact"
+          class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center transition-colors shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-6 sm:p-8">
+        <form id="contact-form" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="contact-name" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Nom complet *</label>
+              <input id="contact-name" type="text" required placeholder="Ex. Dr. Jean Dupont"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-urba-700 focus:ring-2 focus:ring-urba-700/15 focus:outline-none text-sm" />
+            </div>
+            <div>
+              <label for="contact-email" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Adresse e-mail *</label>
+              <input id="contact-email" type="email" required placeholder="jean.dupont@univ.ga"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-urba-700 focus:ring-2 focus:ring-urba-700/15 focus:outline-none text-sm" />
+            </div>
+          </div>
+          <div>
+            <label for="contact-org" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Institution / Organisation</label>
+            <input id="contact-org" type="text" placeholder="Ex. USTM, CHU, ONG, Laboratoire…"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-urba-700 focus:ring-2 focus:ring-urba-700/15 focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label for="contact-subject" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Objet de la demande *</label>
+            <select id="contact-subject" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white focus:border-urba-700 focus:ring-2 focus:ring-urba-700/15 focus:outline-none text-sm">
+              <option value="Collaboration scientifique">Proposition de collaboration scientifique</option>
+              <option value="Stage / Formation / Thèse">Demande de stage / Master / Doctorat</option>
+              <option value="Prestation d'analyse des eaux">Demande de prestation (analyse des eaux)</option>
+              <option value="Presse / Communication">Presse, média &amp; vulgarisation</option>
+              <option value="Autre renseignement">Autre renseignement</option>
+            </select>
+          </div>
+          <div>
+            <label for="contact-message" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Message *</label>
+            <textarea id="contact-message" rows="4" required placeholder="Précisez votre demande, votre projet ou vos coordonnées…"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:border-urba-700 focus:ring-2 focus:ring-urba-700/15 focus:outline-none text-sm resize-none"></textarea>
+          </div>
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-urba-700 hover:bg-urba-800 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Envoyer le message</span>
+          </button>
+        </form>
+
+        <div id="contact-receipt" class="hidden space-y-4">
+          <div class="p-5 rounded-2xl bg-tealbio-600/10 border border-tealbio-600/30 text-stone-800">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="w-9 h-9 rounded-full bg-tealbio-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <p class="font-bold text-urba-900">Accusé de réception automatique</p>
+                <p id="receipt-ref" class="text-xs font-mono text-tealbio-600"></p>
+              </div>
+            </div>
+            <p id="receipt-text" class="text-sm leading-relaxed text-stone-700"></p>
+          </div>
+          <button type="button" onclick="resetContactForm()"
+            class="w-full py-3 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-800 font-semibold text-sm transition-colors">
+            Envoyer un autre message
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ASSETS MAP ====================
+    const ASSETS = {
+      logo: 'assets/images/urba_logo.png',
+      cirmf: 'assets/images/cirmf_aerial.jpg',
+      lab: 'assets/images/hero_lab.jpg',
+      bacteria: 'assets/images/hero_bacteria.jpg',
+      onehealth: 'assets/images/hero_onehealth.jpg',
+      water: 'assets/images/hero_water.jpg',
+      antibiogram: 'assets/images/hero_antibiogram.jpg',
+      symposium: 'assets/images/hero_symposium.jpg',
+      plants: 'assets/images/hero_plants.jpg'
+    };
+
+    // ==================== 14 HERO CAROUSEL SLIDES (4 MiVEGEC 5-strip assemblies) ====================
+    const carouselSlides = [
+      {
+        type: 'single',
+        image: ASSETS.lab,
+        eyebrow: 'CIRMF · Franceville, Gabon',
+        title: 'Unité de Recherche en Bactériologie',
+        subtitle: 'Comprendre les bactéries pathogènes pour mieux protéger la santé humaine, animale et environnementale selon l’approche One Health.',
+        ctaText: 'Découvrir l’Unité',
+        action: () => scrollToId('qui-sommes-nous')
+      },
+      {
+        type: 'mosaic', // Assembly #1 (MiVEGEC 5 vertical strips)
+        strips: [
+          { img: ASSETS.lab, label: 'RAM Humain' },
+          { img: ASSETS.onehealth, label: 'Faune & Env.' },
+          { img: ASSETS.bacteria, label: 'Mycobacterium' },
+          { img: ASSETS.plants, label: 'Molécules' },
+          { img: ASSETS.water, label: 'Eaux' }
+        ],
+        eyebrow: 'Architecture scientifique',
+        title: '7 pôles complémentaires, une seule vision',
+        subtitle: 'Cinq pôles de recherche et deux pôles techniques unis autour de deux cellules transversales d’excellence.',
+        ctaText: 'Explorer notre équipe',
+        action: () => openTeamPage()
+      },
+      {
+        type: 'single',
+        image: ASSETS.bacteria,
+        eyebrow: 'Immersion microscopique',
+        title: 'L’Univers Bactériologique en 3D',
+        subtitle: 'Un voyage contemplatif et pédagogique au cœur d’un monde invisible, source de découvertes et de vocations scientifiques.',
+        ctaText: 'Entrer dans l’univers 3D',
+        action: () => scrollToId('univers-bacterio')
+      },
+      {
+        type: 'single',
+        image: ASSETS.antibiogram,
+        eyebrow: 'Enjeu mondial majeur',
+        title: 'Lutter contre la résistance aux antimicrobiens',
+        subtitle: 'Surveillance phénotypique et moléculaire des souches multirésistantes dans les hôpitaux, les communautés et les écosystèmes du Gabon.',
+        ctaText: 'Voir nos publications',
+        action: () => scrollToId('a-la-une')
+      },
+      {
+        type: 'single',
+        image: ASSETS.onehealth,
+        eyebrow: 'Approche intégrée',
+        title: 'One Health : Une seule santé',
+        subtitle: 'À l’interface de la forêt équatoriale, de la faune sauvage et des populations humaines du Haut-Ogooué.',
+        ctaText: 'En savoir plus',
+        action: () => scrollToId('qui-sommes-nous')
+      },
+      {
+        type: 'mosaic', // Assembly #2
+        strips: [
+          { img: ASSETS.symposium, label: 'Diffusion' },
+          { img: ASSETS.antibiogram, label: 'BLSE' },
+          { img: ASSETS.cirmf, label: 'CIRMF' },
+          { img: ASSETS.lab, label: 'PCR' },
+          { img: ASSETS.bacteria, label: 'Génomique' }
+        ],
+        eyebrow: 'Production scientifique',
+        title: 'Des publications internationales de référence',
+        subtitle: 'PLoS One, Antibiotics, Microorganisms, Int J Womens Health : nos résultats éclairent les politiques de santé publique.',
+        ctaText: 'Lire « À la une »',
+        action: () => scrollToId('a-la-une')
+      },
+      {
+        type: 'single',
+        image: ASSETS.water,
+        eyebrow: 'Pôle Prestations des eaux',
+        title: 'Microbiologie environnementale & qualité des eaux',
+        subtitle: 'Contrôle rigoureux des eaux de consommation et suivi des effluents hospitaliers, urbains et périurbains.',
+        ctaText: 'Voir le pôle & l’équipe',
+        action: () => openTeamPage('Chercheurs permanents')
+      },
+      {
+        type: 'single',
+        image: ASSETS.plants,
+        eyebrow: 'Alternatives thérapeutiques',
+        title: 'Explorer la pharmacopée végétale du Gabon',
+        subtitle: 'Identifier et évaluer des plantes locales présentant un potentiel antibactérien face à l’impasse thérapeutique.',
+        ctaText: 'Lire le mot du chef d’unité',
+        action: () => scrollToId('mot-directeur')
+      },
+      {
+        type: 'single',
+        image: ASSETS.cirmf,
+        eyebrow: 'Campus de Franceville',
+        title: 'Un pôle d’excellence en Afrique centrale',
+        subtitle: 'Des plateaux techniques de pointe, incluant un laboratoire BSL-3 pour la tuberculose et les mycobactéries.',
+        ctaText: 'Découvrir le campus',
+        action: () => scrollToId('qui-sommes-nous')
+      },
+      {
+        type: 'mosaic', // Assembly #3
+        strips: [
+          { img: ASSETS.onehealth, label: 'Écologie' },
+          { img: ASSETS.plants, label: 'Botanique' },
+          { img: ASSETS.water, label: 'Hydrologie' },
+          { img: ASSETS.cirmf, label: 'Terrain' },
+          { img: ASSETS.symposium, label: 'Formation' }
+        ],
+        eyebrow: 'Interface Homme–Animal–Environnement',
+        title: 'Suivre les zoonoses et la faune sauvage',
+        subtitle: 'De la surveillance des primates non humains à l’étude des réservoirs environnementaux de gènes de résistance.',
+        ctaText: 'Explorer l’univers bactérien',
+        action: () => scrollToId('univers-bacterio')
+      },
+      {
+        type: 'single',
+        image: ASSETS.symposium,
+        eyebrow: 'Formation & Transmission',
+        title: 'Former la relève scientifique africaine',
+        subtitle: 'Encadrement de doctorants et d’étudiants en Master avec l’USTM, l’EDR, l’EDSFA, l’ESMVM et l’UCAD.',
+        ctaText: 'Rencontrer nos doctorants',
+        action: () => openTeamPage('Doctorants')
+      },
+      {
+        type: 'single',
+        image: ASSETS.lab,
+        eyebrow: 'Santé des femmes',
+        title: 'Microbiote vaginal & diagnostic innovant',
+        subtitle: 'Améliorer la prise en charge des infections génitales féminines grâce à des données locales fiables.',
+        ctaText: 'Découvrir nos chercheurs',
+        action: () => scrollToId('equipe-apercu')
+      },
+      {
+        type: 'mosaic', // Assembly #4
+        strips: [
+          { img: ASSETS.bacteria, label: 'E. coli' },
+          { img: ASSETS.antibiogram, label: 'SARM' },
+          { img: ASSETS.lab, label: 'Klebsiella' },
+          { img: ASSETS.water, label: 'Salmonella' },
+          { img: ASSETS.onehealth, label: 'M. ulcerans' }
+        ],
+        eyebrow: 'Biobanque & Surveillance',
+        title: 'Caractériser les bactéries prioritaires de l’OMS',
+        subtitle: 'Des outils moléculaires et bio-informatiques pour anticiper l’émergence des agents pathogènes.',
+        ctaText: 'Voir les espèces étudiées',
+        action: () => scrollToId('univers-bacterio')
+      },
+      {
+        type: 'single',
+        image: ASSETS.symposium,
+        eyebrow: 'Coopération ouverte',
+        title: 'Construisons ensemble les réponses de demain',
+        subtitle: 'Chercheurs, cliniciens, institutions et bailleurs : rejoignez le réseau scientifique de l’URBA.',
+        ctaText: 'Prendre contact',
+        action: () => openContactModal()
+      }
+    ];
+
+    // ==================== 25 MEMBERS (EXACT DATA FROM WORD DOC) ====================
+    const membersData = [
+      {
+        id: 'ngoubangoye',
+        name: 'Pr. Barthélémy NGOUBANGOYE',
+        initials: 'BN',
+        category: 'Direction',
+        role: 'Maître de recherche CAMES (depuis juillet 2023) — Chef de l’Unité de Recherche en Bactériologie',
+        specialty: 'Écologie parasitaire, interactions hôtes-parasites, option Bactériologie',
+        pole: 'Responsable du Pôle RAM Faune sauvage & Environnement',
+        photo: 'assets/images/m1.jpg',
+        email: 'genistha@hotmail.com / genistha@gmail.com',
+        shortBio: 'Chef de l’URBA, spécialiste de l’adaptation et de l’évolution des populations bactériennes face aux antimicrobiens et des plantes à potentiel antibactérien.',
+        responsibilities: [
+          'Vice-président du Comité Institutionnel pour la Recherche Scientifique du CIRMF (CIERS-CIRMF)',
+          'Membre du comité scientifique du CIRMF',
+          'Directeur des Études 1 à l’École des Sciences et Médecines Vétérinaires de Masuku (ESMVM)',
+          'Président de l’ONG Save Gabon’s Primates (https://savegabonsprimates.wordpress.com/)'
+        ],
+        bio: [
+          'Mes recherches portent principalement sur la dynamique des populations bactériennes et sur les interactions qu’elles entretiennent avec leurs hôtes. Je m’intéresse particulièrement aux facteurs écologiques qui conditionnent leur adaptation et leur évolution, ainsi qu’aux mécanismes qui influencent leur fitness, notamment dans le contexte de la résistance aux antimicrobiens. Un autre axe important de mes travaux concerne l’identification et l’évaluation de plantes présentant un potentiel antibactérien, dans la perspective de rechercher de nouvelles alternatives thérapeutiques.',
+          'À travers ces différentes approches, mes recherches visent à mieux comprendre les processus d’adaptation et d’évolution des populations bactériennes, leurs interactions avec les organismes colonisés et les possibilités de lutte contre les infections bactériennes.'
+        ]
+      },
+      {
+        id: 'dibakou',
+        name: 'Dr. Serge Ely DIBAKOU',
+        initials: 'SD',
+        category: 'Chercheurs permanents',
+        role: 'Chargé de recherche CAMES — Chercheur',
+        specialty: 'Immuno-écologie, interactions hôtes-parasites',
+        pole: 'Responsable du Pôle One Health',
+        photo: 'assets/images/m2.jpg',
+        email: 'sergeely@live.fr',
+        shortBio: 'Spécialisé en immuno-écologie, il étudie les réponses immunitaires et les dynamiques de co-infection chez les humains et les primates non humains.',
+        bio: [
+          'Je suis spécialisé en immuno-écologie et je m’intéresse particulièrement aux interactions hôtes-parasites, à la variabilité des réponses immunitaires et à leur rôle dans l’évolution des traits d’histoire de vie des mammifères. Mes recherches actuelles consistent à étudier les déterminants écologiques et évolutifs de l’immunocompétence ainsi que les dynamiques de co-infection chez les humains et les primates non humains.'
+        ]
+      },
+      {
+        id: 'mabika',
+        name: 'Dr. Rolande MABIKA MABIKA',
+        initials: 'RM',
+        category: 'Chercheurs permanents',
+        role: 'Maître assistant CAMES — Chercheure',
+        specialty: 'Microbiologie médicale, microbiologie environnementale et santé publique',
+        pole: 'Responsable du Pôle RAM Humain',
+        photo: 'assets/images/m3.jpg',
+        email: 'rolandemabika@gmail.com',
+        shortBio: 'Docteure en Pharmacologie–Microbiologie médicale, elle explore les mécanismes moléculaires de résistance chez les bactéries hospitalières multirésistantes.',
+        bio: [
+          'Titulaire d’un Doctorat en Pharmacologie–Microbiologie médicale, je suis chercheure au sein de l’Unité de Recherche en Bactériologie du CIRMF. Mes travaux s’inscrivent dans une approche intégrée de la microbiologie médicale, environnementale et de la santé publique.',
+          'Mes recherches portent principalement sur la résistance aux antimicrobiens chez les bactéries non fastidieuses d’intérêt hospitalier, avec pour objectifs de mieux comprendre les mécanismes moléculaires de résistance, de surveiller l’émergence des bactéries multirésistantes et de contribuer au développement de stratégies de prévention et de lutte contre l’antibiorésistance.'
+        ]
+      },
+      {
+        id: 'otsaghe',
+        name: 'Dr. Désiré OTSAGHE EKORE',
+        initials: 'DO',
+        category: 'Chercheurs permanents',
+        role: 'Chercheur — Chargé de recherche',
+        specialty: 'Résistance aux antibiotiques, mycobactéries, zoonoses',
+        pole: 'Responsable du Pôle Mycobacterium',
+        photo: 'assets/images/m4.jpg',
+        email: 'otsaghe16@gmail.com',
+        responsibilities: ['Enseignant vacataire à l’École des Sciences et Médecines Vétérinaires de Masuku (ESMVM)'],
+        shortBio: 'Spécialiste des entérobactéries BLSE, des biofilms et des mycobactéries (tuberculose, ulcère de Buruli) aux interfaces homme–animal–environnement.',
+        bio: [
+          'Spécialisé en microbiologie médicale et environnementale, je conduis des recherches qui s’inscrivent dans une approche intégrée One Health, reliant santé humaine, animale et environnementale. Je m’intéresse à la dynamique de la résistance aux antimicrobiens : caractérisation des entérobactéries productrices de bêta-lactamases à spectre élargi (BLSE), rôle des écosystèmes naturels (parcs, forêts, interfaces homme-faune) comme réservoirs de gènes de résistance, et étude des biofilms bactériens dans la tolérance aux antibiotiques.',
+          'Mes travaux portent également sur les agents pathogènes zoonotiques, les pathogènes respiratoires (Staphylococcus aureus et Streptococcus pneumoniae) et les mycobactéries (tuberculose, ulcère de Buruli) dans les populations gabonaises.',
+          'Ma question centrale est la suivante : quels déterminants écologiques et anthropiques favorisent l’émergence et la dissémination de la résistance aux interfaces homme-animal-environnement ? Ma motivation est de produire des données robustes pour éclairer la décision publique et renforcer les capacités locales au Gabon et en Afrique centrale.'
+        ]
+      },
+      {
+        id: 'mouanga',
+        name: 'Dr. Yann MOUANGA-NDZIME',
+        initials: 'YM',
+        category: 'Chercheurs permanents',
+        role: 'Chercheur — Attaché de recherche',
+        specialty: 'Microbiologie',
+        pole: 'Responsable du Pôle Prestations des eaux et du Pôle des Ingénieurs',
+        photo: 'assets/images/m5.jpg',
+        email: 'yann_mouangandzime@yahoo.fr',
+        shortBio: 'Il pilote la surveillance épidémiologique de l’ulcère de Buruli, l’antibiorésistance communautaire et le pôle Prestations des eaux.',
+        bio: [
+          'Je suis chercheur au sein de l’Unité de Recherche en Bactériologie du Centre Interdisciplinaire de Recherches Médicales de Franceville. Mes travaux portent sur la surveillance épidémiologique de l’ulcère de Buruli au Gabon ainsi que sur la surveillance de la résistance aux antibiotiques des bactéries hautement résistantes et émergentes en milieu communautaire.',
+          'Par ailleurs, je suis responsable du Pôle des Ingénieurs, où je participe à la gestion des plateaux techniques et à l’encadrement des travaux scientifiques de l’unité. Je suis également responsable du Pôle Prestations des eaux.'
+        ]
+      },
+      {
+        id: 'bignoumba',
+        name: 'Dr. Michelle BIGNOUMBA',
+        initials: 'MB',
+        category: 'Chercheurs permanents',
+        role: 'Attachée de recherche — Cheffe de pôle',
+        specialty: 'Mycologie médicale, microbiote vaginal, diagnostic et management de laboratoire',
+        pole: 'Responsable du Pôle Flore bactérienne et Mycologie',
+        photo: 'assets/images/m6.jpg',
+        email: 'bignoumba_michelle@yahoo.fr',
+        shortBio: 'Spécialiste du microbiote vaginal et des infections génitales féminines, avec plus de dix ans d’expertise en diagnostic et management de laboratoire.',
+        bio: [
+          'Je suis attachée de recherche en microbiologie et mycologie médicale et je dirige le Pôle Flore bactérienne et Mycologie au sein de l’Unité de Recherche en Bactériologie du Centre Interdisciplinaire de Recherches Médicales de Franceville, au Gabon. La gestion d’un laboratoire d’analyses médicales de 2015 à 2026 m’a permis d’acquérir une solide expertise en management de laboratoire et en diagnostic.',
+          'Mes travaux portent sur la caractérisation du microbiote vaginal, la diversité fongique et les infections génitales féminines, notamment les candidoses vulvovaginales récidivantes, les vaginoses bactériennes et les vaginites aérobies. J’étudie également la résistance aux antifongiques et aux antimicrobiens, l’inflammation muqueuse, les profils hormonaux reproductifs ainsi que les connaissances, attitudes et pratiques de santé intime chez les femmes.',
+          'Mes recherches visent à améliorer le diagnostic et la prise en charge clinique tout en produisant des données locales fiables pour renforcer la santé des femmes au Gabon et en Afrique centrale, dans une dynamique de collaborations scientifiques internationales.'
+        ]
+      },
+      // Ingénieurs de recherche
+      {
+        id: 'ondjiangui',
+        name: 'Léonce Fauster ONDJIANGUI',
+        initials: 'LO',
+        category: 'Ingénieurs de recherche',
+        role: 'Ingénieur de recherche',
+        specialty: 'Bactériologie, diagnostic moléculaire PCR & BSL-3',
+        pole: 'Pôle RAM Humain / Pôle des Ingénieurs / Pôle Mycobacterium',
+        photo: 'assets/images/m7.jpg',
+        email: 'leoncefauster@gmail.com',
+        shortBio: 'Intervient au laboratoire de tuberculose BSL-3 pour le diagnostic moléculaire de précision de M. tuberculosis et M. ulcerans.',
+        bio: [
+          'Au CIRMF, je mène des travaux en bactériologie et en santé publique, qui intègrent l’exploration des résistances bactériennes et des approches moléculaires visant à optimiser la prise en charge des patients.',
+          'J’interviens également au Laboratoire de Tuberculose de niveau de biosécurité 3 (BSL3), où je me consacre au diagnostic de précision par amplification en chaîne par polymérase (PCR) et au suivi des mycobactéries par culture et microscopie, notamment Mycobacterium tuberculosis et Mycobacterium ulcerans.'
+        ]
+      },
+      {
+        id: 'okomo',
+        name: 'Yasmine OKOMO NGUEMA épse OBAME',
+        initials: 'YO',
+        category: 'Ingénieurs de recherche',
+        role: 'Ingénieure de recherche',
+        specialty: 'Biochimie, biologie moléculaire',
+        pole: 'Pôle One Health',
+        photo: 'assets/images/m8.jpg',
+        email: 'okomoyasmine@gmail.com',
+        shortBio: 'Biochimiste de formation, elle apporte son expertise technique aux projets de recherche, à la formation des étudiants et aux activités de terrain.',
+        bio: [
+          'Je suis biochimiste de formation et j’interviens à l’URBA en qualité d’ingénieure de recherche. J’apporte mon expertise dans les projets de recherche, la formation des étudiants et les activités de terrain (échantillonnage, sensibilisation…).'
+        ]
+      },
+      {
+        id: 'gafou',
+        name: 'Amahani GAFOU',
+        initials: 'AG',
+        category: 'Ingénieurs de recherche',
+        role: 'Ingénieure',
+        specialty: 'Microbiologie — Transmission et diagnostic des maladies tropicales',
+        pole: 'Pôle Flore bactérienne et Mycologie / Pôle des Ingénieurs',
+        photo: 'assets/images/m9.jpg',
+        email: 'amahanigafou@gmail.com',
+        shortBio: 'Contribue aux études sur le microbiote vaginal et à la mise en place du système qualité ISO pour l’analyse microbiologique des eaux.',
+        bio: [
+          'Je m’appuie sur une expérience en biologie médicale couvrant la bactériologie, la parasitologie, l’hématologie, la biochimie et la sérologie.',
+          'Je suis rattachée au Pôle Flore bactérienne et Mycologie, dirigé par le Docteur Michelle Bignoumba. J’y participe aux travaux sur le microbiote vaginal et les infections génitales féminines (vaginose bactérienne, candidoses vulvovaginales, vaginites aérobies).',
+          'J’interviens également au sein du Pôle des Ingénieurs, où je participe à la gestion des plateaux techniques, à l’optimisation des processus et au suivi des travaux scientifiques de l’unité. Je contribue notamment à l’élaboration du système documentaire qualité, en particulier les procédures d’analyse microbiologique des eaux selon les référentiels ISO, ainsi qu’à l’accueil et à l’accompagnement des stagiaires.'
+        ]
+      },
+      // Technicien
+      {
+        id: 'matangoye',
+        name: 'Rody Walter MATANGOYE',
+        initials: 'RM',
+        category: 'Techniciens',
+        role: 'Technicien de laboratoire',
+        specialty: 'À compléter',
+        pole: 'À compléter',
+        photo: 'assets/images/m10.jpg',
+        email: '',
+        incomplete: true,
+        shortBio: 'Technicien de laboratoire au sein de l’URBA. Fiche détaillée en cours de finalisation.',
+        bio: ['Éléments à compléter : spécialité, pôle de rattachement, adresse e-mail et présentation.']
+      },
+      // Doctorants
+      {
+        id: 'evoung',
+        name: 'Wilfried Blandin EVOUNG CHANDJA',
+        initials: 'WE',
+        category: 'Doctorants',
+        role: 'Doctorant',
+        specialty: 'Microbiologie des eaux',
+        pole: 'Pôle RAM Faune sauvage & Environnement',
+        institution: 'École Doctorale Régionale en Infectiologie Tropicale de Franceville (EDR)',
+        photo: 'assets/images/m11.jpg',
+        email: 'evoungblandin@gmail.com',
+        thesisTopic: 'Quantification des bactéries à Gram négatif isolées des effluents hospitaliers, urbains et périurbains au Gabon.',
+        shortBio: 'Étudie la dissémination des bactéries multirésistantes à Gram négatif dans les effluents hospitaliers, urbains et périurbains au Gabon.',
+        bio: [
+          'Je suis titulaire d’un Master en Biochimie, option Microbiologie, et actuellement en thèse sous la direction du Professeur Richard Onanga, ancien chef de l’Unité de Bactériologie, et sous la responsabilité du Professeur Barthélémy Ngoubangoye.',
+          'Mes travaux de recherche portent sur la caractérisation, la quantification et la dynamique de dissémination des bactéries multirésistantes aux antibiotiques dans les effluents hospitaliers, urbains et périurbains au Gabon, avec un intérêt particulier pour les bactéries à Gram négatif, notamment les entérobactéries.',
+          'Ces travaux sont motivés par la nécessité de mieux comprendre les enjeux environnementaux et sanitaires liés à l’antibiorésistance au Gabon. Ils ambitionnent de produire des données scientifiques locales susceptibles de contribuer à la surveillance de la résistance aux antibiotiques, à l’amélioration de la gestion des effluents et au renforcement des stratégies de prévention et de lutte contre l’antibiorésistance, dans une approche intégrée One Health (Une seule santé).'
+        ]
+      },
+      {
+        id: 'mayombo',
+        name: 'Evrard MAYOMBO NGOUSSOU',
+        initials: 'EM',
+        category: 'Doctorants',
+        role: 'Doctorant',
+        specialty: 'Antibiorésistance, épidémiologie moléculaire, facteurs de virulence',
+        pole: 'Pôle RAM Humain',
+        institution: 'École Doctorale Régionale en Infectiologie Tropicale de Franceville (EDR)',
+        photo: 'assets/images/m12.jpg',
+        email: 'mayombo.n.evrard@gmail.com',
+        links: [
+          { label: 'ORCID : 0009-0006-0970-0208', url: 'https://orcid.org/0009-0006-0970-0208' },
+          { label: 'ResearchGate', url: 'https://www.researchgate.net/profile/Evrard-Ngoussou' },
+          { label: 'LinkedIn', url: 'https://www.linkedin.com/in/evrard-mayombo-ngoussou-794b72426' }
+        ],
+        shortBio: 'Consacre sa thèse à l’épidémiologie moléculaire et à la caractérisation génétique des bactéries du genre Klebsiella au Gabon.',
+        bio: [
+          'Doctorant au sein de l’Unité de Recherche en Bactériologie, je consacre mes travaux à l’épidémiologie et à la caractérisation moléculaire des bactéries du genre Klebsiella au Gabon.',
+          'Face à l’émergence croissante de ce pathogène dans les infections humaines et à l’augmentation des résistances aux antibiotiques, il paraît primordial de suivre l’évolution de ces souches, d’analyser leurs profils de résistance et de virulence ainsi que leur diversité génétique, afin d’améliorer la surveillance épidémiologique en Afrique centrale et d’optimiser les stratégies thérapeutiques contre les pathogènes prioritaires de l’Organisation mondiale de la santé.'
+        ]
+      },
+      {
+        id: 'zong',
+        name: 'Ornella ZONG MINKO',
+        initials: 'OZ',
+        category: 'Doctorants',
+        role: 'Doctorante',
+        specialty: 'Sciences naturelles et agronomie — bactériologie',
+        pole: 'Pôle RAM Humain',
+        institution: 'École Doctorale des Sciences Fondamentales et Appliquées (EDSFA), USTM — inscrite depuis juin 2022',
+        photo: 'assets/images/m13.jpg',
+        email: 'ornellapacy@gmail.com',
+        thesisTopic: 'Diagnostic, prévalence, caractérisation phénotypique et génotypique de la résistance de la co-infection Campylobacter-Salmonella spp. isolés des diarrhées chez les enfants vivant dans le Nord-Est du Gabon (Makokou).',
+        shortBio: 'Travaille à Makokou sur les co-infections Campylobacter–Salmonella et le développement de diagnostics rapides.',
+        bio: [
+          'Je consacre mes travaux à Campylobacter et Salmonella, deux genres bactériens qui représentent un défi de santé publique majeur au Gabon et en Afrique centrale, encore trop méconnu. Leurs co-infections aggravent sévèrement les gastro-entérites et la morbidité infantile, mais restent paradoxalement sous-étudiées. À cette menace s’ajoute la progression de l’antibiorésistance, notamment par les bêta-lactamases à spectre élargi (BLSE), qui rend les traitements classiques inefficaces.',
+          'Mon projet cible la protection des populations vulnérables, avec pour terrain principal la ville de Makokou, dans le Nord-Est du pays. Je m’appuie sur des outils moléculaires — PCR, PCR quantitative, ERIC-PCR et séquençage du génome entier — pour dresser une cartographie génétique précise de ces pathogènes et développer des diagnostics rapides permettant de suivre ces zoonoses transmises par l’eau et les aliments.',
+          'Les données produites doivent offrir aux autorités sanitaires des leviers concrets pour endiguer la propagation de ces bactéries et adapter les traitements, en alliant outils moléculaires et réalités de terrain.'
+        ]
+      },
+      {
+        id: 'nzamba',
+        name: 'Bely Fredilienne NZAMBA épse OTSAGHE',
+        initials: 'BN',
+        category: 'Doctorants',
+        role: 'Doctorante',
+        specialty: 'Éco-épidémiologie des infections nosocomiales (SARM)',
+        pole: 'Pôle RAM Humain',
+        institution: 'École Doctorale Régionale en Infectiologie Tropicale de Franceville (EDR)',
+        photo: 'assets/images/m14.jpg',
+        email: 'frediciennebely@gmail.com',
+        thesisTopic: 'Éco-épidémiologie et caractérisation des isolats de Staphylococcus aureus impliqués dans les infections nosocomiales au Gabon.',
+        publications: [
+          'Characterization and diversity of methicillin-resistance Staphylococcus aureus in two hospitals in Gabon',
+          'Nasal colonization, risk factors, and antibiotic resistance of methicillin-resistant Staphylococcus aureus in Gabonese hospital'
+        ],
+        shortBio: 'Étudie la diversité, la colonisation nasale et la résistance aux antibiotiques de S. aureus résistant à la méticilline (SARM) en milieu hospitalier.',
+        bio: [
+          'Je suis doctorante (PhD) sous la direction du Professeur Barthélémy Ngoubangoye, dans le cadre du projet « Éco-épidémiologie et caractérisation des isolats de Staphylococcus aureus impliqués dans les infections nosocomiales au Gabon ».',
+          'Mes recherches portent sur l’épidémiologie et la caractérisation des souches de Staphylococcus aureus résistantes à la méticilline (SARM) dans les hôpitaux gabonais : leur diversité, la colonisation nasale, les facteurs de risque associés et la résistance aux antibiotiques.'
+        ]
+      },
+      {
+        id: 'ambourouet',
+        name: 'Sarah Parfaite AMBOUROUET',
+        initials: 'SA',
+        category: 'Doctorants',
+        role: 'Doctorante',
+        specialty: 'À compléter',
+        pole: 'À compléter',
+        photo: null,
+        email: '',
+        incomplete: true,
+        shortBio: 'Doctorante à l’URBA. Fiche de présentation et photographie non encore transmises.',
+        bio: ['À compléter — fiche de présentation et photo non encore transmises.']
+      },
+      {
+        id: 'ntsaga',
+        name: 'Eva Cléone Rigoberta NTSAGA MATAMBA',
+        initials: 'EN',
+        category: 'Doctorants',
+        role: 'Doctorante',
+        specialty: 'Microbiologie — infectiologie tropicale, bactériologie',
+        pole: 'Pôle RAM Humain',
+        institution: 'École Doctorale Régionale en Infectiologie Tropicale de Franceville (EDR)',
+        responsibilities: ['Membre de l’unité de contrôle du club de biologie de l’Université des Sciences et Techniques de Masuku (USTM)'],
+        photo: 'assets/images/m16.jpg',
+        email: 'evacleonematamba@gmail.com',
+        thesisTopic: 'Streptococcus pneumoniae au Gabon : évaluation de la couverture vaccinale, du portage et de la circulation des sérotypes.',
+        shortBio: 'Évalue la couverture vaccinale antipneumococcique, le portage nasopharyngé et les sérotypes de Streptococcus pneumoniae au Gabon.',
+        bio: [
+          'Je suis doctorante en infectiologie tropicale au sein de l’Unité de Recherche en Bactériologie du Centre Interdisciplinaire de Recherches Médicales de Franceville, au Gabon. Titulaire d’un Master 1 en microbiologie, transmission et diagnostic, et d’un Master 2 en infectiologie tropicale, je mets mes compétences scientifiques au service de la santé publique.',
+          'Mes recherches actuelles portent sur l’étude de la bactérie Streptococcus pneumoniae au Gabon. À travers ce projet, j’évalue la couverture vaccinale antipneumococcique afin de mesurer l’efficacité réelle des stratégies de prévention sur le terrain. J’analyse également le portage nasopharyngé de ce pathogène au sein des populations locales, en particulier chez les enfants de moins de cinq ans, pour mieux cerner sa dynamique de transmission. Parallèlement, je m’intéresse à l’identification et au suivi de la circulation des différents sérotypes présents dans le pays.',
+          'L’objectif global de ma thèse est de fournir des données épidémiologiques et microbiologiques actualisées et fiables, qui permettront d’orienter les autorités sanitaires vers une meilleure adaptation des politiques vaccinales. Passionnée par la lutte contre les maladies infectieuses en milieu tropical, je m’engage pleinement dans la surveillance des pathogènes respiratoires.'
+        ]
+      },
+      {
+        id: 'assoumani',
+        name: 'Youssouf ASSOUMANI',
+        initials: 'YA',
+        category: 'Doctorants',
+        role: 'Doctorant (PhD, Université Cheikh Anta Diop de Dakar) — en stage au CIRMF',
+        specialty: 'Microbiologie & zoonoses entériques (One Health)',
+        pole: 'Pôle One Health',
+        institution: 'Université Cheikh Anta Diop de Dakar (UCAD)',
+        photo: 'assets/images/m17.jpg',
+        email: 'soidikassou@gmail.com',
+        shortBio: 'Investigue le potentiel infectieux zoonotique entérique (Salmonella, E. coli, Entérovirus, Astrovirus) hébergé par la faune du bassin du Congo.',
+        bio: [
+          'Originaire des Comores, je suis titulaire d’un Master en Microbiologie et je poursuis actuellement mon Doctorat unique (PhD) à l’Université Cheikh Anta Diop de Dakar (UCAD). Je suis accueilli au Centre Interdisciplinaire de Recherches Médicales de Franceville (CIRMF), au sein de l’Unité de Recherche en Bactériologie, où je consacre mes travaux à l’interface entre santé animale, santé humaine et environnement.',
+          'Mes recherches s’inscrivent dans une approche intégrée One Health et portent sur l’investigation du potentiel infectieux zoonotique d’origine entérique hébergé par la faune du bassin du Congo. Plus précisément, je m’intéresse aux écosystèmes gabonais soumis à différents niveaux d’anthropisation, en utilisant quatre modèles pathogènes majeurs : Salmonella enterica, les Escherichia coli entéropathogènes, ainsi que les Entérovirus et les Astrovirus.'
+        ]
+      },
+      {
+        id: 'nzue',
+        name: 'Jean NZUE NGUEMA',
+        initials: 'JN',
+        category: 'Doctorants',
+        role: 'Doctorant (thèse débutée le 14 avril 2025)',
+        specialty: 'Éco-épidémiologie, modélisation & phytothérapie',
+        pole: 'Pôle RAM Faune sauvage & Environnement',
+        photo: 'assets/images/m18.jpg',
+        email: 'jeannguema@hotmail.com',
+        shortBio: 'Travaille en cotutelle CIRMF–LBBE sur l’éco-épidémiologie, la modélisation et le potentiel phytothérapeutique face aux parasitoses intestinales.',
+        bio: [
+          'Je suis actuellement en thèse sous la direction de Barthélémy Ngoubangoye (écologue, CIRMF – Gabon) et de Dominique Pontier (écologue, LBBE).',
+          'Mes travaux sont axés sur une approche éco-épidémiologique, moléculaire et phytothérapeutique de l’œsophagostomose (parasitose intestinale) chez les primates non humains et les populations humaines du Gabon. Concrètement, il s’agit d’explorer l’influence du gradient d’anthropisation sur la prévalence et la dynamique spatiale des différentes espèces d’Oesophagostomum dans plusieurs sites naturels du Gabon. Pour cela, je développe des modèles théoriques que j’étudie par des approches analytiques et numériques.',
+          'Dans le cadre de ma thèse, je m’attache à faire le lien entre les prévalences des infections, les caractéristiques des différents hôtes et les différents habitats. Par ailleurs, une partie de mes travaux consiste à améliorer la diagnose des œufs d’Oesophagostomum spp. et à explorer le potentiel zoonotique de ces parasites.'
+        ]
+      },
+      {
+        id: 'mawili',
+        name: 'Marie-Louise MAWILI MOUNGUENGUI',
+        initials: 'MM',
+        category: 'Doctorants',
+        role: 'Doctorante',
+        specialty: 'Microbiologie',
+        pole: 'Pôle RAM Faune sauvage & Environnement',
+        institution: 'École Doctorale Régionale en Infectiologie Tropicale de Franceville (EDR)',
+        photo: 'assets/images/m19.jpg',
+        email: 'mounguenguilouise@gmail.com',
+        thesisTopic: 'Dynamique des échanges des gènes de résistance aux antibiotiques chez Escherichia coli, entre le personnel et les primates non humains du Centre de Primatologie.',
+        shortBio: 'Analyse la transmission des gènes de résistance (tet et PMQR) chez E. coli entre le personnel et les primates du CIRMF.',
+        bio: [
+          'Je suis spécialisée en bactériologie et je m’intéresse particulièrement à la diffusion des bactéries résistantes aux antibiotiques à l’interface humain-animal, ainsi qu’aux enjeux de santé publique et de conservation qui en découlent.',
+          'Mes recherches actuelles consistent à étudier, selon une approche One Health, la transmission de la résistance aux antimicrobiens (RAM) chez Escherichia coli entre le personnel, les chimpanzés (Pan troglodytes troglodytes) en captivité stricte et les mandrills (Mandrillus sphinx) en semi-liberté au Centre de Primatologie du CIRMF, au Gabon. Je procède par analyse phénotypique (antibiogrammes) et génotypique, par amplification en chaîne par polymérase (PCR), des gènes tet et des gènes de résistance plasmidique aux quinolones (PMQR), vis-à-vis des tétracyclines et des fluoroquinolones.'
+        ]
+      },
+      // Étudiants en Master
+      {
+        id: 'ndoutoume',
+        name: 'Rabel NDOUTOUME NDOUTOUME',
+        initials: 'RN',
+        category: 'Étudiants en Master',
+        role: 'Étudiant en Master',
+        specialty: 'Biologie & approche One Health',
+        pole: 'Pôle One Health',
+        institution: 'Université des Sciences et Techniques de Masuku (USTM)',
+        photo: 'assets/images/m20.jpg',
+        email: 'rabelnd@outlook.com',
+        thesisTopic: 'Analyse des facteurs éco-épidémiologiques et distribution des lésions associées au pian chez les primates non humains du Gabon, à partir d’images de pièges photographiques.',
+        shortBio: 'Étudiant en Master 2 à l’USTM, en stage sur la distribution des lésions associées au pian chez les primates non humains.',
+        bio: [
+          'Je suis étudiant en Master 2 de biologie à l’Université des Sciences et Techniques de Masuku (USTM). Depuis août 2026, je réalise un stage de recherche au Centre Interdisciplinaire de Recherches Médicales de Franceville (CIRMF), au Gabon, sous la direction du Professeur Barthélémy Ngoubangoye et du Docteur Serge Ely Dibakou.',
+          'C’est une expérience particulière et enrichissante, car elle me permet de porter un regard nouveau sur les questions de conservation des primates non humains du Gabon, mais aussi sur les enjeux liés à la compréhension de la dynamique des maladies dans une véritable approche One Health.'
+        ]
+      },
+      {
+        id: 'nyama',
+        name: 'Alvic Trésor NYAMA NYAMA',
+        initials: 'AN',
+        category: 'Étudiants en Master',
+        role: 'Étudiant en Master',
+        specialty: 'Microbiologie — Transmission et diagnostic des pathologies tropicales',
+        pole: 'Pôle RAM Faune sauvage & Environnement',
+        institution: 'Université des Sciences et Techniques de Masuku (USTM)',
+        photo: 'assets/images/m21.jpg',
+        email: 'alvictresornyama@gmail.com',
+        thesisTopic: 'Diagnostic différentiel des espèces du genre Oesophagostomum spp. chez les primates non humains par approches coproscopiques et moléculaires, en vue d’actualiser la clé d’identification utilisée dans les sanctuaires de faune protégée.',
+        shortBio: 'Travaille sur le diagnostic différentiel coproscopique et moléculaire d’Oesophagostomum spp. dans les sanctuaires de faune protégée.',
+        bio: [
+          'Je suis étudiant en Master 2 de Microbiologie, option Transmission et diagnostic des pathologies tropicales, à l’Université des Sciences et Techniques de Masuku (USTM). J’effectue mon stage au sein de l’Unité de Recherche en Bactériologie du CIRMF.'
+        ]
+      },
+      {
+        id: 'ondia',
+        name: 'Janice Olenedia Chancia ONDIA',
+        initials: 'JO',
+        category: 'Étudiants en Master',
+        role: 'Étudiante en Master',
+        specialty: 'Maladies infectieuses & épidémiologie tropicale',
+        pole: 'Pôle One Health',
+        photo: 'assets/images/m22.jpg',
+        email: 'janiceondia11@gmail.com',
+        thesisTopic: 'Analyse de la distribution des lésions compatibles avec le pian chez les primates non humains du Gabon à partir d’images de pièges photographiques : identification des espèces hôtes, caractérisation des lésions et cartographie de leur répartition spatiale.',
+        shortBio: 'Spécialisée dans les interactions hôtes-pathogènes et la cartographie spatiale des lésions compatibles avec le pian.',
+        bio: [
+          'Je suis spécialisée dans l’étude des maladies infectieuses et je m’intéresse particulièrement aux interactions hôtes-pathogènes, à la transmission des agents infectieux et à l’épidémiologie des maladies tropicales.',
+          'Mes recherches actuelles consistent à étudier la distribution et la caractérisation des lésions compatibles avec le pian chez les primates non humains du Gabon, à partir d’images de pièges photographiques, dans une perspective de surveillance sanitaire et de compréhension des interactions entre santé animale, santé humaine et environnement.'
+        ]
+      },
+      {
+        id: 'mouanda',
+        name: 'Claude Charlain Loris MOUANDA MIHINDOU',
+        initials: 'CM',
+        category: 'Étudiants en Master',
+        role: 'Étudiant en Master 2 Physiologie et Pharmacologie — en stage au Centre de Primatologie du CIRMF',
+        specialty: 'Physiologie & Pharmacologie',
+        pole: 'Pôle RAM Faune sauvage & Environnement',
+        institution: 'Université des Sciences et Techniques de Masuku (USTM)',
+        photo: 'assets/images/m23.jpg',
+        email: 'mihindouclaude7@gmail.com',
+        thesisTopic: 'Activité anthelminthique d’extraits de plantes contre les infections à Oesophagostomum spp. chez les primates non humains.',
+        shortBio: 'Évalue l’activité anthelminthique d’extraits de plantes médicinales gabonaises au Centre de Primatologie du CIRMF.',
+        bio: [
+          'Je suis en Master 2 Physiologie et Pharmacologie au département de Biologie de l’USTM. Je suis en stage au Centre de Primatologie du CIRMF et rattaché à l’Unité de Recherche en Bactériologie.'
+        ]
+      },
+      // Chercheurs associés
+      {
+        id: 'yala',
+        name: 'Pr. Fabrice YALA',
+        initials: 'FY',
+        category: 'Chercheurs associés',
+        role: 'Chercheur associé',
+        specialty: 'À compléter',
+        pole: 'Collaborations scientifiques',
+        photo: null,
+        email: '',
+        incomplete: true,
+        shortBio: 'Chercheur associé à l’URBA. Fiche de présentation et photographie non encore transmises.',
+        bio: ['À compléter — fiche de présentation et photo non encore transmises.']
+      },
+      {
+        id: 'dikoumba',
+        name: 'Dr. Annicet-Clotaire DIKOUMBA',
+        initials: 'AD',
+        category: 'Chercheurs associés',
+        role: 'Chercheur associé',
+        specialty: 'À compléter',
+        pole: 'Collaborations scientifiques',
+        photo: null,
+        email: '',
+        incomplete: true,
+        shortBio: 'Chercheur associé à l’URBA. Fiche de présentation et photographie non encore transmises.',
+        bio: ['À compléter — fiche de présentation et photo non encore transmises.']
+      }
+    ];
+
+    // ==================== BACTERIOLOGICAL UNIVERSE DATA ====================
+    const bacteriaData = [
+      {
+        name: 'Escherichia coli',
+        morph: 'Bacille à Gram négatif',
+        tag: 'Modèle One Health',
+        color: '#35C6C0',
+        summary: 'Compagne familière de notre microbiote intestinal, E. coli est une sentinelle précieuse qui révèle comment les gènes de résistance circulent entre l’humain, les primates et l’eau.',
+        scale: '≈ 2 µm de long'
+      },
+      {
+        name: 'Klebsiella pneumoniae',
+        morph: 'Bacille capsulé',
+        tag: 'Priorité OMS',
+        color: '#F0A84B',
+        summary: 'Enveloppée d’une capsule lumineuse protectrice, elle fascine par son ingéniosité génétique. L’étudier aide nos chercheurs à anticiper les résistances et protéger les patients.',
+        scale: '≈ 1,5 – 3 µm'
+      },
+      {
+        name: 'Staphylococcus aureus',
+        morph: 'Coque en grappe (Gram +)',
+        tag: 'Écologie hospitalière',
+        color: '#E07A97',
+        summary: 'Assemblées comme de délicates perles dorées, ces bactéries colonisent naturellement notre peau. Comprendre les formes SARM permet de bâtir des hôpitaux plus sûrs.',
+        scale: '≈ 0,8 – 1 µm'
+      },
+      {
+        name: 'Mycobacterium tuberculosis',
+        morph: 'Bacille acido-alcoolo-résistant',
+        tag: 'Laboratoire BSL-3',
+        color: '#7DD3FC',
+        summary: 'Dotée d’une paroi cireuse d’une rare robustesse, elle exige toute la rigueur des plateaux BSL-3 et de la PCR pour un diagnostic précis et un suivi thérapeutique attentif.',
+        scale: '≈ 2 – 4 µm'
+      },
+      {
+        name: 'Mycobacterium ulcerans',
+        morph: 'Bacille environnemental',
+        tag: 'Ulcère de Buruli',
+        color: '#86EFAC',
+        summary: 'Liée aux écosystèmes aquatiques tropicaux, sa surveillance épidémiologique au Gabon illustre comment l’étude de la nature éclaire la prévention médicale.',
+        scale: '≈ 1,5 – 4 µm'
+      },
+      {
+        name: 'Streptococcus pneumoniae',
+        morph: 'Diplocoque lancéolé',
+        tag: 'Politiques vaccinales',
+        color: '#C4B5FD',
+        summary: 'En suivant ses sérotypes et le portage chez les tout-petits, les doctorants de l’URBA contribuent directement à adapter et renforcer la protection vaccinale.',
+        scale: '≈ 0,5 – 1,2 µm'
+      },
+      {
+        name: 'Campylobacter & Salmonella',
+        morph: 'Bacilles mobiles',
+        tag: 'Eau & Alimentation',
+        color: '#FDBA74',
+        summary: 'Grâce à leurs flagelles d’une agilité remarquable, ces voyageuses microscopiques sont traquées par séquençage génomique pour protéger la santé des enfants.',
+        scale: '≈ 2 – 5 µm'
+      }
+    ];
+
+    // ==================== ARTICLES & PUBLICATIONS (Real verified studies from search) ====================
+    const articlesData = [
+      {
+        id: 'pub-plos-2026',
+        category: 'Publication',
+        date: 'Février 2026',
+        journal: 'PLoS One 21(2): e0343632',
+        title: 'Forte prévalence et diversité génétique des souches d’E. coli et K. pneumoniae productrices de β-lactamases à Franceville',
+        excerpt: 'Une étude approfondie des infections urinaires communautaires dans le sud-est du Gabon met en lumière la nécessité d’une surveillance renforcée de la RAM.',
+        image: ASSETS.antibiogram,
+        authors: 'Y. Mouanga-Ndzime, C. Bisseye, A.-C. Dikoumba, D. Otsaghe Ekore, M. Bignoumba, M.-L. Mawili Mounguengui et al.',
+        doi: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0343632',
+        content: [
+          'Publiée dans PLoS One en février 2026, cette étude conduite par des chercheurs de l’Unité de Recherche en Bactériologie du CIRMF documente la charge élevée et la diversité génétique des souches d’Escherichia coli et de Klebsiella pneumoniae productrices de bêta-lactamases à spectre élargi (BLSE) responsables d’infections urinaires communautaires dans le sud-est du Gabon.',
+          'Les résultats soulignent que la résistance aux antibiotiques ne se limite plus aux seuls milieux hospitaliers : elle circule activement au sein de la communauté, réduisant l’éventail des traitements de première intention disponibles pour les cliniciens.',
+          'À travers cette cartographie moléculaire précise, l’équipe appelle à renforcer la surveillance microbiologique de proximité, le bon usage des antibiotiques et les interventions de prévention fondées sur les données locales.'
+        ]
+      },
+      {
+        id: 'pub-antibiotics-2026',
+        category: 'Publication',
+        date: 'Avril 2026',
+        journal: 'Antibiotics 15(5): 446',
+        title: 'Résistance aux antimicrobiens et phylogroupes d’Escherichia coli à l’interface Humain–Primate au Gabon',
+        excerpt: 'Une étude One Health explore la dynamique de partage des souches et gènes de résistance entre le personnel et les primates non humains du CIRMF.',
+        image: ASSETS.onehealth,
+        authors: 'M.-L. Mawili Mounguengui, R. Onanga, A.-C. Dikoumba, Y. Mouanga-Ndzime, L. F. Ondjiangui, Y. Okomo Nguema et al.',
+        doi: 'https://doi.org/10.3390/antibiotics15050446',
+        content: [
+          'Réalisée dans une approche intégrée One Health, cette publication d’avril 2026 dans la revue Antibiotics examine les profils de résistance aux antimicrobiens et les phylogroupes d’Escherichia coli isolés à l’interface entre humains et primates non humains au Gabon.',
+          'En couplant analyses phénotypiques (antibiogrammes) et caractérisation moléculaire (PCR des gènes tet et de résistance plasmidique aux quinolones), les chercheurs mettent en évidence l’importance de surveiller les contacts étroits entre équipes soignantes et faune captive ou en semi-liberté.',
+          'Ces travaux apportent des éléments concrets pour orienter à la fois les mesures de biosécurité en santé publique et les stratégies de conservation des grands singes et mandrills.'
+        ]
+      },
+      {
+        id: 'pub-microorganisms-2026',
+        category: 'Publication',
+        date: 'Avril 2026',
+        journal: 'Microorganisms 14(5): 987',
+        title: 'Diversité phylogénétique et antibiorésistance des souches d’E. coli issues des effluents hospitaliers au Gabon',
+        excerpt: 'Comment les eaux usées hospitalières non traitées deviennent un réservoir critique de diffusion environnementale des bactéries résistantes.',
+        image: ASSETS.water,
+        authors: 'W. B. Evoung Chandja, A.-C. Dikoumba, P. P. Mbehang Nguema, R. Onanga, Y. Mouanga-Ndzime, S. Godreuil, B. Ngoubangoye',
+        doi: 'https://doi.org/10.3390/microorganisms14050987',
+        content: [
+          'Cette étude de 2026 analyse la diversité phylogénétique et les profils de multirésistance d’Escherichia coli isolés dans les effluents hospitaliers au Gabon.',
+          'L’absence ou l’insuffisance de systèmes de prétraitement des eaux usées hospitalières favorise la dissémination de bactéries résistantes et de résidus d’antibiotiques vers les eaux de surface, exposant à la fois les populations riveraines et les écosystèmes aquatiques.',
+          'Le travail s’inscrit directement dans l’axe environnemental de l’URBA et contribue à éclairer les autorités sanitaires sur la gestion durable des effluents.'
+        ]
+      },
+      {
+        id: 'pub-bats-2026',
+        category: 'Focus',
+        date: 'Mai 2026',
+        journal: 'Étude PubMed · Nord-Est Gabon',
+        title: 'Staphylococcus spp. et résistance aux antibiotiques : comparaison entre chauves-souris cavernicoles et urbaines',
+        excerpt: 'Près de 655 chauves-souris échantillonnées entre la grotte de Zadié et la ville de Makokou pour mesurer l’impact de l’anthropisation.',
+        image: ASSETS.lab,
+        authors: 'Équipe URBA & Unité de Recherche en Écologie de la Santé (CIRMF)',
+        doi: 'https://pubmed.ncbi.nlm.nih.gov/42104192/',
+        content: [
+          'Menée dans le nord-est du Gabon entre un milieu naturel cavernicole (grotte de Zadié) et une zone urbaine (Makokou), cette étude compare les profils de Staphylococcus spp. et leur résistance aux antibiotiques sur 655 chauves-souris.',
+          'Elle illustre parfaitement la force du partenariat inter-unités au sein du CIRMF pour comprendre comment la proximité humaine transforme les réservoirs microbiens naturels.'
+        ]
+      },
+      {
+        id: 'pub-vaginal-2022',
+        category: 'Focus',
+        date: 'Synthèse active',
+        journal: 'Int J Womens Health 14: 505–515',
+        title: 'Étiologies des infections vaginales dans le sud-est du Gabon : mieux diagnostiquer pour mieux soigner',
+        excerpt: 'Le Pôle Flore bactérienne et Mycologie déploie une recherche dédiée à la santé intime des femmes et à la résistance aux antifongiques.',
+        image: ASSETS.plants,
+        authors: 'M. Bignoumba, K. H. Mbombe Moghoa, J. U. Muandze-Nzambe, Y. Mouanga-Ndzime, A. Gafou et al.',
+        doi: 'https://www.researchgate.net/profile/Richard-Onanga',
+        content: [
+          'Conduits au sein du Pôle Flore bactérienne et Mycologie dirigé par le Dr. Michelle Bignoumba, ces travaux établissent un panorama précis des infections génitales féminines dans le sud-est du Gabon : vaginoses bactériennes, candidoses vulvovaginales récidivantes et vaginites aérobies.',
+          'Au-delà du diagnostic biologique, l’équipe étudie les facteurs d’inflammation muqueuse, les profils hormonaux et les pratiques de santé intime afin d’améliorer concrètement la prise en charge clinique.'
+        ]
+      },
+      {
+        id: 'news-organigramme-2026',
+        category: 'Annonce',
+        date: 'Décembre 2026',
+        journal: 'Vie de l’Unité · CIRMF',
+        title: 'L’URBA consolide ses 7 pôles et ses 2 cellules transversales autour d’une identité renouvelée',
+        excerpt: 'Mise à jour de l’organigramme et de la vitrine numérique afin de mieux valoriser les pôles scientifiques, techniques et les jeunes chercheurs.',
+        image: ASSETS.symposium,
+        authors: 'Direction de l’URBA — CIRMF Gabon',
+        doi: '',
+        content: [
+          'En décembre 2026, l’Unité de Recherche en Bactériologie (URBA) poursuit la modernisation de son organisation interne et de ses outils de communication scientifique.',
+          'Structurée en 5 pôles de recherche (RAM Humain, RAM Faune sauvage & Environnement, Mycobacterium, Flore bactérienne & Mycologie, One Health), 2 pôles techniques et de prestation (Prestations des eaux, Pôle des Ingénieurs) et 2 cellules transversales (Projets & Appels internationaux, Animations scientifiques), l’unité renforce sa lisibilité auprès des partenaires académiques et institutionnels.'
+        ]
+      }
+    ];
+
+    // ==================== PARTNERS (Derived from prompt + Word doc) ====================
+    const partnersRow1 = [
+      { code: 'CIRMF', name: 'Centre Interdisciplinaire de Recherches Médicales de Franceville', desc: 'Institution de tutelle' },
+      { code: 'USTM', name: 'Université des Sciences et Techniques de Masuku', desc: 'Partenaire académique' },
+      { code: 'ESMVM', name: 'École des Sciences et Médecines Vétérinaires de Masuku', desc: 'Enseignement & Santé animale' },
+      { code: 'EDR', name: 'École Doctorale Régionale en Infectiologie Tropicale', desc: 'Formation doctorale' },
+      { code: 'EDSFA', name: 'École Doctorale des Sciences Fondamentales et Appliquées', desc: 'USTM · Doctorats' }
+    ];
+    const partnersRow2 = [
+      { code: 'UCAD', name: 'Université Cheikh Anta Diop de Dakar', desc: 'Coopération interafricaine' },
+      { code: 'LBBE', name: 'Laboratoire de Biométrie et Biologie Évolutive', desc: 'Cotutelle de thèse' },
+      { code: 'UMR CIRMF-SSM', name: 'Service de Santé Militaire du Gabon', desc: 'Recherche conjointe' },
+      { code: 'CAMES', name: 'Conseil Africain et Malgache pour l’Enseignement Supérieur', desc: 'Label académique' },
+      { code: 'SGP', name: 'ONG Save Gabon’s Primates', desc: 'Conservation & One Health' }
+    ];
+
+    // ==================== RENDER CAROUSEL ====================
+    let currentSlide = 0;
+    let isPlaying = true;
+    let carouselTimer = null;
+    const SLIDE_DURATION = 6500;
+
+    function renderCarousel() {
+      const container = document.getElementById('carousel-slides');
+      const dots = document.getElementById('carousel-dots');
+      container.innerHTML = carouselSlides.map((s, idx) => {
+        const bgHtml = s.type === 'mosaic'
+          ? `<div class="mivegec-grid">
+               ${s.strips.map(st => `
+                 <div class="mivegec-strip">
+                   <img src="${st.img}" alt="${st.label}" />
+                   <span class="mivegec-strip-tag">${st.label}</span>
+                 </div>
+               `).join('')}
+             </div>`
+          : `<img src="${s.image}" alt="${s.title}" class="slide-bg w-full h-full object-cover" />`;
+
+        return `
+          <div class="hero-slide ${idx === 0 ? 'active' : ''}" data-index="${idx}">
+            ${bgHtml}
+            <div class="absolute inset-0 bg-gradient-to-t from-urba-950/90 via-urba-950/45 to-urba-950/25 pointer-events-none"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="max-w-4xl w-full mx-auto px-6 sm:px-12 pt-6 pb-16 flex flex-col items-center text-center">
+                <div class="max-w-3xl text-white flex flex-col items-center">
+                  <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-bold tracking-[0.2em] uppercase mb-4">
+                    ${s.eyebrow}
+                    ${s.type === 'mosaic' ? '<span class="w-1.5 h-1.5 rounded-full bg-goldaccent"></span>' : ''}
+                  </span>
+                  <h1 class="font-serif text-3xl sm:text-5xl lg:text-[3.45rem] font-bold leading-[1.08] drop-shadow-md">
+                    ${s.title}
+                  </h1>
+                  <p class="mt-4 text-sm sm:text-lg text-white/90 leading-relaxed max-w-2xl drop-shadow-sm">
+                    ${s.subtitle}
+                  </p>
+                  <button type="button" onclick="handleCarouselCta(${idx})"
+                    class="mt-7 inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-urba-700 hover:bg-goldaccent hover:text-urba-950 text-white font-bold text-xs sm:text-sm tracking-wide uppercase transition-all shadow-lg hover:scale-[1.03]">
+                    <span>${s.ctaText}</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      dots.innerHTML = carouselSlides.map((_, idx) => `
+        <button type="button" onclick="goToSlide(${idx})" aria-label="Aller à la diapositive ${idx + 1}"
+          class="carousel-dot h-1.5 rounded-full transition-all ${idx === 0 ? 'w-6 bg-goldaccent' : 'w-1.5 bg-white/45 hover:bg-white/80'}"></button>
+      `).join('');
+
+      updateProgressBar();
+      startAutoplay();
+    }
+
+    window.handleCarouselCta = function(idx) {
+      carouselSlides[idx].action();
+    };
+
+    function goToSlide(idx) {
+      const slides = document.querySelectorAll('.hero-slide');
+      const dots = document.querySelectorAll('.carousel-dot');
+      currentSlide = (idx + carouselSlides.length) % carouselSlides.length;
+      slides.forEach((el, i) => el.classList.toggle('active', i === currentSlide));
+      dots.forEach((el, i) => {
+        el.className = `carousel-dot h-1.5 rounded-full transition-all ${i === currentSlide ? 'w-6 bg-goldaccent' : 'w-1.5 bg-white/45 hover:bg-white/80'}`;
+      });
+      document.getElementById('carousel-counter').textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${carouselSlides.length}`;
+      updateProgressBar();
+    }
+
+    function updateProgressBar() {
+      const bar = document.getElementById('carousel-progress-bar');
+      bar.classList.remove('carousel-progress-active', 'carousel-progress-paused');
+      void bar.offsetWidth;
+      bar.classList.add('carousel-progress-active');
+      if (!isPlaying) bar.classList.add('carousel-progress-paused');
+    }
+
+    function startAutoplay() {
+      if (carouselTimer) clearInterval(carouselTimer);
+      carouselTimer = setInterval(() => {
+        if (isPlaying) goToSlide(currentSlide + 1);
+      }, SLIDE_DURATION);
+    }
+
+    document.getElementById('carousel-prev').addEventListener('click', () => { goToSlide(currentSlide - 1); startAutoplay(); });
+    document.getElementById('carousel-next').addEventListener('click', () => { goToSlide(currentSlide + 1); startAutoplay(); });
+    document.getElementById('carousel-toggle-play').addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      const icon = document.getElementById('carousel-play-icon');
+      icon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+      document.getElementById('carousel-progress-bar').classList.toggle('carousel-progress-paused', !isPlaying);
+      lucide.createIcons();
+    });
+
+    // Swipe support
+    let touchStartX = 0;
+    const heroEl = document.getElementById('hero-section');
+    heroEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    heroEl.addEventListener('touchend', e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 45) {
+        goToSlide(diff < 0 ? currentSlide + 1 : currentSlide - 1);
+        startAutoplay();
+      }
+    }, { passive: true });
+
+    // ==================== RENDER BACTERIA UNIVERSE (with animated morphological views) ====================
+    function getBacteriumSvg(name, color) {
+      if (name.includes('Escherichia')) {
+        // Rod-shaped bacillus with wavy swimming flagella & delicate pili
+        return `
+          <svg viewBox="0 0 220 110" class="w-full h-full">
+            <defs>
+              <radialGradient id="glow-ecoli" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="${color}" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="body-ecoli" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9EF3EE"/>
+                <stop offset="55%" stop-color="${color}"/>
+                <stop offset="100%" stop-color="#0E5A5E"/>
+              </linearGradient>
+            </defs>
+            <circle cx="110" cy="55" r="50" fill="url(#glow-ecoli)" class="micro-pulse"/>
+            <g class="micro-float">
+              <g class="micro-flagella" stroke="${color}" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.85">
+                <path d="M148 47 C164 36, 174 58, 194 42"/>
+                <path d="M150 55 C168 48, 180 68, 200 56"/>
+                <path d="M147 63 C165 74, 178 52, 196 70"/>
+              </g>
+              <g stroke="#B8F7F4" stroke-width="1.2" opacity="0.55">
+                <line x1="88" y1="36" x2="84" y2="27"/><line x1="108" y1="35" x2="108" y2="25"/>
+                <line x1="128" y1="36" x2="132" y2="27"/><line x1="92" y1="74" x2="88" y2="83"/>
+                <line x1="112" y1="75" x2="112" y2="85"/><line x1="132" y1="74" x2="136" y2="83"/>
+              </g>
+              <rect x="68" y="36" width="84" height="38" rx="19" fill="url(#body-ecoli)" stroke="#E3FCFA" stroke-width="1.5" opacity="0.95"/>
+              <path d="M84 55 C94 45, 106 65, 118 53 C126 45, 134 59, 138 55" stroke="#083B3E" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.45"/>
+              <ellipse cx="96" cy="45" rx="16" ry="4" fill="#FFFFFF" opacity="0.32"/>
+            </g>
+          </svg>`;
+      }
+      if (name.includes('Klebsiella')) {
+        // Thick luminous polysaccharide capsule surrounding short plump diplobacilli
+        return `
+          <svg viewBox="0 0 220 110" class="w-full h-full">
+            <defs>
+              <radialGradient id="cap-kleb" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="${color}" stop-opacity="0.48"/>
+                <stop offset="70%" stop-color="${color}" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g class="micro-wiggle">
+              <ellipse cx="110" cy="55" rx="74" ry="39" fill="url(#cap-kleb)" class="micro-pulse"/>
+              <ellipse cx="110" cy="55" rx="64" ry="31" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.65"/>
+              <rect x="62" y="39" width="46" height="32" rx="16" fill="${color}" stroke="#FFF3DF" stroke-width="1.5"/>
+              <rect x="112" y="39" width="46" height="32" rx="16" fill="${color}" stroke="#FFF3DF" stroke-width="1.5"/>
+              <ellipse cx="80" cy="48" rx="9" ry="3.5" fill="#FFFFFF" opacity="0.4"/>
+              <ellipse cx="130" cy="48" rx="9" ry="3.5" fill="#FFFFFF" opacity="0.4"/>
+            </g>
+          </svg>`;
+      }
+      if (name.includes('Staphylococcus')) {
+        // Classic grape-like cluster of round cocci
+        return `
+          <svg viewBox="0 0 220 110" class="w-full h-full">
+            <defs>
+              <radialGradient id="sph-staph" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FCE3EA"/>
+                <stop offset="55%" stop-color="${color}"/>
+                <stop offset="100%" stop-color="#7A243C"/>
+              </radialGradient>
+            </defs>
+            <circle cx="110" cy="55" r="46" fill="${color}" opacity="0.18" class="micro-pulse"/>
+            <g class="micro-float">
+              <circle cx="88" cy="42" r="13" fill="url(#sph-staph)"/>
+              <circle cx="112" cy="34" r="13.5" fill="url(#sph-staph)"/>
+              <circle cx="134" cy="46" r="12.5" fill="url(#sph-staph)"/>
+              <circle cx="98" cy="60" r="14" fill="url(#sph-staph)"/>
+              <circle cx="122" cy="63" r="13.5" fill="url(#sph-staph)"/>
+              <circle cx="80" cy="65" r="11.5" fill="url(#sph-staph)"/>
+              <circle cx="109" cy="79" r="12.5" fill="url(#sph-staph)"/>
+              <circle cx="139" cy="71" r="10.5" fill="url(#sph-staph)"/>
+            </g>
+          </svg>`;
+      }
+      if (name.includes('tuberculosis')) {
+        // Slender slightly curved waxy acid-fast rods
+        return `
+          <svg viewBox="0 0 220 110" class="w-full h-full">
+            <circle cx="110" cy="55" r="46" fill="${color}" opacity="0.14" class="micro-pulse"/>
+            <g class="micro-wiggle">
+              <rect x="44" y="42" width="96" height="14" rx="7" transform="rotate(-12 92 49)" fill="${color}" stroke="#E0F2FE" stroke-width="1.4" opacity="0.95"/>
+              <rect x="78" y="60" width="94" height="14" rx="7" transform="rotate(14 125 67)" fill="#38BDF8" stroke="#E0F2FE" stroke-width="1.4" opacity="0.88"/>
+              <rect x="64" y="34" width="66" height="11" rx="5.5" transform="rotate(6 97 39)" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="1" opacity="0.65"/>
+              <circle cx="82" cy="52" r="2.2" fill="#FFFFFF" opacity="0.8"/>
+              <circle cx="102" cy="48" r="2.2" fill="#FFFFFF" opacity="0.8"/>
+              <circle cx="134" cy="69" r="2.2" fill="#FFFFFF" opacity="0.75"/>
+            </g>
+          </svg>`;
+      }
+      if (name.includes('ulcerans')) {
+        // Clustered environmental bacilli inside subtle aquatic biofilm halo
+        return `
+          <svg viewBox="0 0 220 110" class="w-full h-full">
+            <ellipse cx="110" cy="55" rx="72" ry="38" fill="${color}" opacity="0.12" class="micro-pulse"/>
+            <path d="M40 72 Q80 56 120 70 T190 66" stroke="${color}" stroke-width="1.5" fill="none" opacity="0.45"/>
+            <g class="micro-float">
+              <path d="M58 58 Q96 36 138 48" stroke="${color}" stroke-width="12" fill="none" stroke-linecap="round"/>
+              <path d="M74 70 Q114 52 158 64" stroke="#4ADE80" stroke-width="11" fill="none" stroke-linecap="round" opacity="0.88"/>
+              <path d="M84 42 Q122 28 160 40" stroke="#DCFCE7" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.65"/>
+            </g>
+          </svg>`;
+      }
+      if (name.includes('Streptococcus')) {
+        // Characteristic lancet-shaped diplococci pair inside soft halo
+        return `
+          <svg viewBox="0 0 220 110" class="w-full h-full">
+            <ellipse cx="110" cy="55" rx="64" ry="36" fill="${color}" opacity="0.18" class="micro-pulse"/>
+            <g class="micro-wiggle">
+              <ellipse cx="110" cy="55" rx="54" ry="28" fill="none" stroke="${color}" stroke-width="1.5" opacity="0.5"/>
+              <path d="M68 55 C68 38, 96 36, 106 55 C96 74, 68 72, 68 55 Z" fill="${color}" stroke="#F5F3FF" stroke-width="1.5"/>
+              <path d="M152 55 C152 38, 124 36, 114 55 C124 74, 152 72, 152 55 Z" fill="#A78BFA" stroke="#F5F3FF" stroke-width="1.5"/>
+              <ellipse cx="88" cy="48" rx="8" ry="3" fill="#FFFFFF" opacity="0.38"/>
+              <ellipse cx="132" cy="48" rx="8" ry="3" fill="#FFFFFF" opacity="0.38"/>
+            </g>
+          </svg>`;
+      }
+      // Campylobacter (spiral S-shape) & Salmonella (flagellated rod)
+      return `
+        <svg viewBox="0 0 220 110" class="w-full h-full">
+          <circle cx="110" cy="55" r="46" fill="${color}" opacity="0.16" class="micro-pulse"/>
+          <g class="micro-float">
+            <path d="M46 46 C64 24, 86 64, 106 42 C118 28, 134 38, 142 36" stroke="${color}" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <path d="M142 36 C158 28, 174 44, 190 32" stroke="#FFEDD5" stroke-width="2" fill="none" stroke-linecap="round" class="micro-flagella"/>
+            <rect x="66" y="64" width="66" height="22" rx="11" fill="#FB923C" stroke="#FFF7ED" stroke-width="1.3"/>
+            <path d="M132 75 C148 67, 166 84, 184 71" stroke="#FFEDD5" stroke-width="2" fill="none" stroke-linecap="round" class="micro-flagella"/>
+            <path d="M66 75 C50 67, 36 82, 22 72" stroke="#FFEDD5" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.75"/>
+          </g>
+        </svg>`;
+    }
+
+    function renderBacteria() {
+      const track = document.getElementById('bacteria-track');
+      track.innerHTML = bacteriaData.map(b => `
+        <article class="snap-start shrink-0 w-[290px] sm:w-[340px] rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md border border-white/15 p-5 sm:p-6 transition-all flex flex-col justify-between group">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/10 text-white/90">${b.tag}</span>
+              <span class="w-3 h-3 rounded-full shadow-lg" style="background:${b.color}; box-shadow: 0 0 12px ${b.color};"></span>
+            </div>
+            <!-- Animated morphological preview viewport -->
+            <div class="w-full h-28 rounded-xl bg-black/30 border border-white/10 mb-4 flex items-center justify-center overflow-hidden">
+              ${getBacteriumSvg(b.name, b.color)}
+            </div>
+            <h3 class="font-serif italic text-xl sm:text-2xl font-bold text-white mb-1 group-hover:text-tealbio-400 transition-colors">${b.name}</h3>
+            <p class="text-xs font-medium text-white/60 mb-3">${b.morph}</p>
+            <p class="text-sm text-white/85 leading-relaxed">${b.summary}</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/65">
+            <span>Échelle : <strong class="text-white/90">${b.scale}</strong></span>
+            <span class="text-tealbio-400 font-semibold">URBA · CIRMF</span>
+          </div>
+        </article>
+      `).join('');
+    }
+    window.scrollBacteria = function(offset) {
+      document.getElementById('bacteria-track').scrollBy({ left: offset, behavior: 'smooth' });
+    };
+
+    // ==================== THREE.JS 3D BACTERIA SCENE ====================
+    let speedMultiplier = 1;
+    function initThreeBacteria() {
+      const container = document.getElementById('three-bacteria-container');
+      if (!container || typeof THREE === 'undefined') return;
+      const width = container.clientWidth || window.innerWidth;
+      const height = container.clientHeight || 600;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
+      camera.position.z = 16;
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      } catch (err) {
+        return; // Fail gracefully if WebGL unavailable
+      }
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Gentle contemplative lighting
+      const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+      scene.add(ambient);
+      const light1 = new THREE.PointLight(0x35C6C0, 1.5, 45);
+      light1.position.set(10, 8, 12);
+      scene.add(light1);
+      const light2 = new THREE.PointLight(0xC9963B, 1.1, 45);
+      light2.position.set(-10, -6, 8);
+      scene.add(light2);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const palette = [0x35C6C0, 0xC9963B, 0xE5BCC9, 0x7DD3FC, 0x86EFAC];
+      const microbes = [];
+
+      // Create graceful rods (bacilli), spheres (cocci pairs/clusters)
+      for (let i = 0; i < 28; i++) {
+        const color = palette[i % palette.length];
+        const mat = new THREE.MeshPhysicalMaterial({
+          color,
+          roughness: 0.25,
+          metalness: 0.05,
+          transparent: true,
+          opacity: 0.58 + Math.random() * 0.22,
+          emissive: color,
+          emissiveIntensity: 0.18
+        });
+
+        let mesh;
+        if (i % 3 === 0) {
+          // Cocci cluster (3 tiny spheres)
+          mesh = new THREE.Group();
+          const sph = new THREE.SphereGeometry(0.32, 16, 16);
+          for (let j = 0; j < 3; j++) {
+            const s = new THREE.Mesh(sph, mat);
+            s.position.set((j - 1) * 0.34, Math.sin(j * 2) * 0.22, (j % 2) * 0.18);
+            mesh.add(s);
+          }
+        } else {
+          // Bacillus capsule (cylinder + end caps)
+          mesh = new THREE.Group();
+          const len = 0.7 + Math.random() * 0.7;
+          const r = 0.2 + Math.random() * 0.12;
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 14), mat);
+          const cap1 = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 14), mat);
+          cap1.position.y = len / 2;
+          const cap2 = cap1.clone();
+          cap2.position.y = -len / 2;
+          mesh.add(body, cap1, cap2);
+        }
+
+        mesh.position.set((Math.random() - 0.5) * 28, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 12);
+        mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+        const s = 0.65 + Math.random() * 0.8;
+        mesh.scale.set(s, s, s);
+        group.add(mesh);
+
+        microbes.push({
+          mesh,
+          baseY: mesh.position.y,
+          speed: 0.25 + Math.random() * 0.45,
+          phase: Math.random() * Math.PI * 2,
+          rotSpeedX: (Math.random() - 0.5) * 0.006,
+          rotSpeedY: (Math.random() - 0.5) * 0.008
+        });
+      }
+
+      // Soft ambient bokeh dust particles
+      const pCount = 120;
+      const pGeo = new THREE.BufferGeometry();
+      const positions = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 34;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 18;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 16;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x35C6C0, size: 0.09, transparent: true, opacity: 0.45 });
+      const points = new THREE.Points(pGeo, pMat);
+      scene.add(points);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', e => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 1.4;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 1.0;
+      });
+
+      const clock = new THREE.Clock();
+      let animId = null;
+      function animate() {
+        animId = requestAnimationFrame(animate);
+        const t = clock.getElapsedTime() * speedMultiplier;
+        microbes.forEach(m => {
+          m.mesh.position.y = m.baseY + Math.sin(t * m.speed + m.phase) * 0.55;
+          m.mesh.rotation.x += m.rotSpeedX * speedMultiplier;
+          m.mesh.rotation.y += m.rotSpeedY * speedMultiplier;
+        });
+        points.rotation.y = t * 0.015;
+        group.rotation.y += (mouseX * 0.22 - group.rotation.y) * 0.025;
+        group.rotation.x += (mouseY * 0.16 - group.rotation.x) * 0.025;
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        if (!container.clientWidth) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      document.getElementById('toggle-3d-speed').addEventListener('click', e => {
+        if (speedMultiplier === 1) {
+          speedMultiplier = 0.28;
+          e.target.textContent = 'Accélérer le mouvement 3D';
+        } else {
+          speedMultiplier = 1;
+          e.target.textContent = 'Ralentir le mouvement 3D';
+        }
+      });
+    }
+
+    // ==================== MEMBER CARD & HOME 6 MEMBERS ====================
+    function createMemberCardHtml(m) {
+      const avatar = m.photo
+        ? `<img src="${m.photo}" alt="${m.name}" class="portrait-img w-full h-full object-cover object-top" />`
+        : `<div class="w-full h-full bg-gradient-to-br from-urba-800 to-urba-600 flex items-center justify-center text-white font-serif text-4xl font-bold tracking-wider">${m.initials}</div>`;
+
+      return `
+        <article class="team-card reveal bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
+          <div class="relative aspect-[4/5] bg-stone-100 overflow-hidden cursor-pointer" onclick="openMemberModal('${m.id}')">
+            ${avatar}
+            <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/30 to-transparent pointer-events-none"></div>
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-urba-800 text-[10px] font-bold uppercase tracking-wider shadow-sm">${m.category}</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-urba-900 leading-snug cursor-pointer hover:text-urba-600 transition-colors" onclick="openMemberModal('${m.id}')">
+                ${m.name}
+              </h3>
+              <p class="text-xs font-semibold text-urba-700 mt-1 line-clamp-2">${m.role}</p>
+              <p class="text-sm text-stone-600 mt-3 leading-relaxed line-clamp-3">${m.shortBio}</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
+              <button type="button" onclick="openMemberModal('${m.id}')"
+                class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-urba-700 hover:text-urba-950 transition-colors">
+                <span>Voir la biographie</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </button>
+              ${m.email ? `<a href="mailto:${m.email.split('/')[0].trim()}" aria-label="Envoyer un e-mail à ${m.name}" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-urba-100 text-stone-600 hover:text-urba-800 flex items-center justify-center transition-colors"><i data-lucide="mail" class="w-3.5 h-3.5"></i></a>` : ''}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomeTeam() {
+      const grid = document.getElementById('home-team-grid');
+      grid.innerHTML = membersData.slice(0, 6).map(createMemberCardHtml).join('');
+    }
+
+    // ==================== FULL TEAM PAGE ====================
+    const teamCategories = ['Tous', 'Direction', 'Chercheurs permanents', 'Ingénieurs de recherche', 'Techniciens', 'Doctorants', 'Étudiants en Master', 'Chercheurs associés'];
+    let activeTeamCategory = 'Tous';
+
+    function renderTeamFilters() {
+      const pills = document.getElementById('team-category-pills');
+      pills.innerHTML = teamCategories.map(cat => `
+        <button type="button" onclick="setTeamCategory('${cat}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${activeTeamCategory === cat ? 'bg-urba-700 text-white border-urba-700' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-urba-700'}">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    window.setTeamCategory = function(cat) {
+      activeTeamCategory = cat;
+      renderTeamFilters();
+      renderFullTeam();
+    };
+
+    function renderFullTeam() {
+      const q = (document.getElementById('team-search-input').value || '').toLowerCase().trim();
+      const pole = document.getElementById('team-pole-filter').value;
+
+      const filtered = membersData.filter(m => {
+        const matchCat = activeTeamCategory === 'Tous' || m.category === activeTeamCategory;
+        const matchPole = pole === 'all' || (m.pole && m.pole.toLowerCase().includes(pole.toLowerCase()));
+        const hay = [m.name, m.role, m.specialty, m.pole, m.shortBio, m.thesisTopic || '', (m.bio || []).join(' ')].join(' ').toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchCat && matchPole && matchQ;
+      });
+
+      document.getElementById('team-count-label').textContent = `${filtered.length} membre${filtered.length > 1 ? 's' : ''} affiché${filtered.length > 1 ? 's' : ''}`;
+
+      const container = document.getElementById('full-team-container');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-12 text-center border border-stone-200 text-stone-500">Aucun membre ne correspond à ces critères de recherche.</div>`;
+        return;
+      }
+
+      // Group by category in natural document order
+      const groups = teamCategories.slice(1).map(cat => ({
+        title: cat,
+        items: filtered.filter(m => m.category === cat)
+      })).filter(g => g.items.length > 0);
+
+      container.innerHTML = groups.map(g => `
+        <div>
+          <div class="flex items-center gap-3 mb-6">
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-urba-900">${g.title}</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-urba-100 text-urba-800 text-xs font-bold">${g.items.length}</span>
+            <div class="flex-1 h-px bg-stone-200"></div>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            ${g.items.map(createMemberCardHtml).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      observeReveals();
+      lucide.createIcons();
+    }
+
+    // ==================== MEMBER BIOGRAPHY MODAL ====================
+    window.openMemberModal = function(id) {
+      const m = membersData.find(x => x.id === id);
+      if (!m) return;
+      const avatar = m.photo
+        ? `<img src="${m.photo}" alt="${m.name}" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover object-top border-4 border-white/90 shadow-xl shrink-0" />`
+        : `<div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-urba-950/60 border-4 border-white/40 flex items-center justify-center font-serif text-4xl font-bold shrink-0">${m.initials}</div>`;
+
+      document.getElementById('member-modal-header').innerHTML = `
+        ${avatar}
+        <div class="text-center sm:text-left">
+          <span class="inline-block px-2.5 py-1 rounded-full bg-goldaccent/25 text-goldaccent text-[10px] font-bold uppercase tracking-widest mb-2">${m.category}</span>
+          <h3 class="font-serif text-2xl sm:text-3xl font-bold leading-tight">${m.name}</h3>
+          <p class="text-sm text-white/90 mt-1">${m.role}</p>
+        </div>
+      `;
+
+      const details = [];
+      if (m.specialty) details.push(`<div><p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Spécialité</p><p class="text-sm font-medium text-stone-800 mt-0.5">${m.specialty}</p></div>`);
+      if (m.pole) details.push(`<div><p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Pôle de rattachement</p><p class="text-sm font-medium text-stone-800 mt-0.5">${m.pole}</p></div>`);
+      if (m.institution) details.push(`<div><p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Établissement d’inscription</p><p class="text-sm font-medium text-stone-800 mt-0.5">${m.institution}</p></div>`);
+      if (m.email) details.push(`<div><p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">E-mail</p><p class="text-sm font-medium text-urba-700 mt-0.5 break-all">${m.email}</p></div>`);
+
+      const respHtml = m.responsibilities ? `
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-[0.16em] text-urba-700 mb-2">Autres responsabilités</h4>
+          <ul class="space-y-1.5 text-sm list-disc pl-5">${m.responsibilities.map(r => `<li>${r}</li>`).join('')}</ul>
+        </div>` : '';
+
+      const thesisHtml = m.thesisTopic ? `
+        <div class="p-4 rounded-2xl bg-urba-50 border border-urba-100">
+          <h4 class="text-xs font-bold uppercase tracking-[0.16em] text-urba-700 mb-1.5">Sujet de recherche</h4>
+          <p class="text-sm italic text-urba-900 leading-relaxed">${m.thesisTopic}</p>
+        </div>` : '';
+
+      const pubsHtml = m.publications ? `
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-[0.16em] text-urba-700 mb-2">Principales publications</h4>
+          <ul class="space-y-1.5 text-sm list-disc pl-5 italic">${m.publications.map(p => `<li>${p}</li>`).join('')}</ul>
+        </div>` : '';
+
+      const linksHtml = m.links ? `
+        <div class="flex flex-wrap gap-2">
+          ${m.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 hover:bg-urba-100 text-urba-800 text-xs font-semibold transition-colors">${l.label} <i data-lucide="external-link" class="w-3 h-3"></i></a>`).join('')}
+        </div>` : '';
+
+      document.getElementById('member-modal-body').innerHTML = `
+        <div class="grid sm:grid-cols-2 gap-4 pb-5 border-b border-stone-200">${details.join('')}</div>
+        ${respHtml}
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-[0.16em] text-urba-700 mb-2">Présentation</h4>
+          <div class="space-y-3 text-sm sm:text-[0.95rem] leading-relaxed ${m.incomplete ? 'italic text-amber-800 bg-amber-50 p-4 rounded-xl border border-amber-200' : ''}">
+            ${m.bio.map(p => `<p>${p}</p>`).join('')}
+          </div>
+        </div>
+        ${thesisHtml}
+        ${pubsHtml}
+        ${linksHtml}
+      `;
+
+      document.getElementById('member-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    };
+
+    function closeMemberModal() {
+      document.getElementById('member-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('member-modal-close').addEventListener('click', closeMemberModal);
+    document.getElementById('member-modal').addEventListener('click', e => {
+      if (e.target.id === 'member-modal') closeMemberModal();
+    });
+
+    // ==================== À LA UNE & ARTICLES ====================
+    const newsCats = ['Tout', 'Publication', 'Focus', 'Annonce'];
+    let activeNewsCat = 'Tout';
+
+    function renderNewsFilters() {
+      document.getElementById('news-filters').innerHTML = newsCats.map(cat => `
+        <button type="button" onclick="setNewsCat('${cat}')"
+          class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all border ${activeNewsCat === cat ? 'bg-urba-700 text-white border-urba-700 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:border-urba-700'}">
+          ${cat === 'Tout' ? 'Tout' : cat + 's'}
+        </button>
+      `).join('');
+    }
+    window.setNewsCat = function(cat) {
+      activeNewsCat = cat;
+      renderNewsFilters();
+      renderNewsGrid();
+    };
+
+    function renderNewsGrid() {
+      const list = activeNewsCat === 'Tout' ? articlesData : articlesData.filter(a => a.category === activeNewsCat);
+      document.getElementById('news-grid').innerHTML = list.map(a => `
+        <article class="reveal bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-xl transition-all flex flex-col group">
+          <div class="relative aspect-[16/10] overflow-hidden bg-stone-100 cursor-pointer" onclick="openArticleById('${a.id}')">
+            <img src="${a.image}" alt="${a.title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-urba-800/90 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">${a.category}</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-xs font-semibold text-tealbio-600 mb-2">${a.date} · ${a.journal}</p>
+              <h3 class="font-serif text-lg sm:text-xl font-bold text-urba-900 leading-snug group-hover:text-urba-700 transition-colors cursor-pointer" onclick="openArticleById('${a.id}')">
+                ${a.title}
+              </h3>
+              <p class="text-sm text-stone-600 mt-3 leading-relaxed line-clamp-3">${a.excerpt}</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-stone-100">
+              <button type="button" onclick="openArticleById('${a.id}')"
+                class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-urba-700 hover:text-urba-950 transition-colors">
+                <span>Lire l’article</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+      observeReveals();
+      lucide.createIcons();
+    }
+
+    window.openArticleById = function(id) {
+      const a = articlesData.find(x => x.id === id) || articlesData[0];
+      document.getElementById('article-detail-content').innerHTML = `
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-urba-100 text-urba-800 text-xs font-bold uppercase tracking-wider mb-3">${a.category}</span>
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-urba-900 leading-tight mb-4">${a.title}</h1>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-stone-500">
+            <span class="font-semibold text-tealbio-600">${a.date}</span>
+            <span>•</span>
+            <span>${a.journal}</span>
+          </div>
+        </div>
+        <div class="rounded-2xl overflow-hidden shadow-lg mb-8 border border-stone-200">
+          <img src="${a.image}" alt="${a.title}" class="w-full h-auto max-h-[460px] object-cover" />
+        </div>
+        <div class="p-4 sm:p-5 rounded-2xl bg-stone-50 border border-stone-200 mb-8 text-sm text-stone-700">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Auteurs</p>
+          <p class="font-medium">${a.authors}</p>
+        </div>
+        <div class="space-y-5 text-base sm:text-lg text-stone-700 leading-relaxed">
+          ${a.content.map(p => `<p>${p}</p>`).join('')}
+        </div>
+        ${a.doi ? `
+          <div class="mt-9">
+            <a href="${a.doi}" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-urba-700 hover:bg-urba-800 text-white font-semibold text-sm transition-colors shadow-sm">
+              <span>Consulter la source scientifique</span>
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+            </a>
+          </div>
+        ` : ''}
+      `;
+
+      const others = articlesData.filter(x => x.id !== a.id).slice(0, 2);
+      document.getElementById('related-articles-grid').innerHTML = others.map(o => `
+        <button type="button" onclick="openArticleById('${o.id}')" class="text-left group bg-stone-50 hover:bg-urba-50 rounded-2xl p-5 border border-stone-200 transition-all">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-tealbio-600 mb-1.5">${o.category} · ${o.date}</p>
+          <p class="font-serif text-lg font-bold text-urba-900 group-hover:text-urba-700 transition-colors">${o.title}</p>
+        </button>
+      `).join('');
+
+      navigateTo('article', true);
+    };
+
+    // ==================== PARTNERS (Bordeaux Population Health style marquee) ====================
+    function renderPartners() {
+      const card = p => `
+        <div class="partner-card shrink-0 w-72 sm:w-80 bg-white border border-stone-200 rounded-2xl px-6 py-5 flex items-center gap-4 shadow-sm">
+          <div class="w-14 h-14 rounded-xl bg-urba-50 border border-urba-100 flex items-center justify-center shrink-0">
+            <span class="font-serif font-bold text-urba-800 text-xs text-center leading-tight px-1">${p.code}</span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-urba-900 leading-snug line-clamp-2">${p.name}</p>
+            <p class="text-xs text-stone-500 mt-1">${p.desc}</p>
+          </div>
+        </div>
+      `;
+      document.getElementById('partner-track-1').innerHTML = [...partnersRow1, ...partnersRow1].map(card).join('');
+      document.getElementById('partner-track-2').innerHTML = [...partnersRow2, ...partnersRow2].map(card).join('');
+    }
+
+    // ==================== GLOBAL SEARCH ====================
+    function performGlobalSearch(rawQuery) {
+      const q = rawQuery.toLowerCase().trim();
+      const box = document.getElementById('global-search-results');
+      if (!q) {
+        box.innerHTML = `<p class="text-sm text-stone-500 text-center py-8">Tapez un mot-clé pour explorer les membres, bactéries et publications de l'URBA.</p>`;
+        return;
+      }
+      const mHits = membersData.filter(m => [m.name, m.role, m.specialty, m.pole, m.shortBio].join(' ').toLowerCase().includes(q));
+      const bHits = bacteriaData.filter(b => [b.name, b.tag, b.summary, b.morph].join(' ').toLowerCase().includes(q));
+      const aHits = articlesData.filter(a => [a.title, a.excerpt, a.category, a.journal, a.authors].join(' ').toLowerCase().includes(q));
+
+      if (!mHits.length && !bHits.length && !aHits.length) {
+        box.innerHTML = `<p class="text-sm text-stone-500 text-center py-8">Aucun résultat trouvé pour « ${rawQuery} ».</p>`;
+        return;
+      }
+
+      const parts = [];
+      if (mHits.length) {
+        parts.push(`<p class="text-[10px] font-bold uppercase tracking-widest text-stone-400 px-2 pt-2">Membres (${mHits.length})</p>`);
+        mHits.slice(0, 6).forEach(m => {
+          parts.push(`<button type="button" onclick="closeSearch(); openMemberModal('${m.id}')" class="w-full text-left p-3 rounded-xl hover:bg-urba-50 flex items-center justify-between gap-3 transition-colors"><div><p class="text-sm font-bold text-urba-900">${m.name}</p><p class="text-xs text-stone-500">${m.category} · ${m.pole}</p></div><i data-lucide="arrow-up-right" class="w-4 h-4 text-urba-700 shrink-0"></i></button>`);
+        });
+      }
+      if (bHits.length) {
+        parts.push(`<p class="text-[10px] font-bold uppercase tracking-widest text-stone-400 px-2 pt-3">Univers Bactériologique (${bHits.length})</p>`);
+        bHits.forEach(b => {
+          parts.push(`<button type="button" onclick="closeSearch(); navJump('accueil', 'univers-bacterio')" class="w-full text-left p-3 rounded-xl hover:bg-tealbio-600/10 flex items-center justify-between gap-3 transition-colors"><div><p class="text-sm font-bold italic text-tealbio-900">${b.name}</p><p class="text-xs text-stone-500">${b.morph} · ${b.tag}</p></div><i data-lucide="sparkles" class="w-4 h-4 text-tealbio-600 shrink-0"></i></button>`);
+        });
+      }
+      if (aHits.length) {
+        parts.push(`<p class="text-[10px] font-bold uppercase tracking-widest text-stone-400 px-2 pt-3">Publications &amp; Actualités (${aHits.length})</p>`);
+        aHits.forEach(a => {
+          parts.push(`<button type="button" onclick="closeSearch(); openArticleById('${a.id}')" class="w-full text-left p-3 rounded-xl hover:bg-stone-100 flex items-center justify-between gap-3 transition-colors"><div><p class="text-sm font-bold text-stone-900">${a.title}</p><p class="text-xs text-stone-500">${a.category} · ${a.date}</p></div><i data-lucide="book-open" class="w-4 h-4 text-stone-600 shrink-0"></i></button>`);
+        });
+      }
+      box.innerHTML = parts.join('');
+      lucide.createIcons();
+    }
+
+    function openSearch() {
+      document.getElementById('search-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => document.getElementById('global-search-input').focus(), 120);
+    }
+    function closeSearch() {
+      document.getElementById('search-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    window.quickSearch = function(term) {
+      const inp = document.getElementById('global-search-input');
+      inp.value = term;
+      performGlobalSearch(term);
+    };
+    document.getElementById('search-open-btn').addEventListener('click', openSearch);
+    document.getElementById('search-close-btn').addEventListener('click', closeSearch);
+    document.getElementById('search-modal').addEventListener('click', e => {
+      if (e.target.id === 'search-modal') closeSearch();
+    });
+    document.getElementById('global-search-input').addEventListener('input', e => performGlobalSearch(e.target.value));
+
+    // ==================== NAVIGATION & DRAWER ====================
+    function openDrawer() {
+      document.getElementById('nav-drawer').classList.add('open');
+      const b = document.getElementById('drawer-backdrop');
+      b.classList.remove('opacity-0', 'pointer-events-none');
+      b.classList.add('opacity-100');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeDrawer() {
+      document.getElementById('nav-drawer').classList.remove('open');
+      const b = document.getElementById('drawer-backdrop');
+      b.classList.add('opacity-0', 'pointer-events-none');
+      b.classList.remove('opacity-100');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('menu-open-btn').addEventListener('click', openDrawer);
+    document.getElementById('menu-close-btn').addEventListener('click', closeDrawer);
+    document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+
+    window.navigateTo = function(view, scrollTop = false) {
+      document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + view);
+      if (target) target.classList.add('active');
+      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+      observeReveals();
+      lucide.createIcons();
+    };
+    window.scrollToId = function(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    window.navJump = function(view, sectionId) {
+      closeDrawer();
+      navigateTo(view, false);
+      setTimeout(() => scrollToId(sectionId), 90);
+    };
+    window.openTeamPage = function(category = 'Tous') {
+      activeTeamCategory = category;
+      renderTeamFilters();
+      renderFullTeam();
+      navigateTo('equipe', true);
+    };
+
+    // ==================== CONTACT & NEWSLETTER (Automatic Receipts) ====================
+    window.openContactModal = function() {
+      document.getElementById('contact-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+    function closeContactModal() {
+      document.getElementById('contact-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('contact-modal-close').addEventListener('click', closeContactModal);
+    document.getElementById('contact-modal').addEventListener('click', e => {
+      if (e.target.id === 'contact-modal') closeContactModal();
+    });
+
+    document.getElementById('contact-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const subject = document.getElementById('contact-subject').value;
+      const ref = 'URBA-' + new Date().getFullYear() + '-' + String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('receipt-ref').textContent = `Référence : ${ref}`;
+      document.getElementById('receipt-text').innerHTML = `Merci <strong>${name}</strong>. Votre message concernant <em>« ${subject} »</em> a bien été enregistré par l’Unité de Recherche en Bactériologie (CIRMF). Une confirmation automatique de réception est associée à l’adresse <strong>${email}</strong>.`;
+      document.getElementById('contact-form').classList.add('hidden');
+      document.getElementById('contact-receipt').classList.remove('hidden');
+      lucide.createIcons();
+    });
+    window.resetContactForm = function() {
+      document.getElementById('contact-form').reset();
+      document.getElementById('contact-form').classList.remove('hidden');
+      document.getElementById('contact-receipt').classList.add('hidden');
+    };
+
+    document.getElementById('newsletter-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('newsletter-email').value.trim();
+      const fb = document.getElementById('newsletter-feedback');
+      fb.innerHTML = `<strong>Accusé de réception automatique :</strong> merci ! L’adresse <strong>${email}</strong> est désormais inscrite à la lettre d’information de l’URBA (CIRMF Gabon).`;
+      fb.classList.remove('hidden');
+      e.target.reset();
+    });
+
+    // ==================== BACK TO TOP & KEYBOARD ESC ====================
+    const btt = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      const show = window.scrollY > 420;
+      btt.classList.toggle('opacity-0', !show);
+      btt.classList.toggle('pointer-events-none', !show);
+      btt.classList.toggle('translate-y-4', !show);
+    }, { passive: true });
+    btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+        closeSearch();
+        closeMemberModal();
+        closeContactModal();
+      }
+    });
+
+    // ==================== SCROLL REVEAL & KPI COUNTERS ====================
+    function observeReveals() {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add('visible');
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal:not(.visible)').forEach(el => io.observe(el));
+    }
+
+    let countersAnimated = false;
+    function observeCounters() {
+      const sec = document.getElementById('indicateurs');
+      const io = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting && !countersAnimated) {
+          countersAnimated = true;
+          document.querySelectorAll('.counter').forEach(el => {
+            const target = parseInt(el.dataset.target, 10);
+            const suffix = el.dataset.suffix || '';
+            let cur = 0;
+            const steps = 40;
+            const inc = target / steps;
+            const timer = setInterval(() => {
+              cur += inc;
+              if (cur >= target) {
+                el.textContent = target + suffix;
+                clearInterval(timer);
+              } else {
+                el.textContent = Math.floor(cur) + suffix;
+              }
+            }, 28);
+          });
+          io.disconnect();
+        }
+      }, { threshold: 0.25 });
+      io.observe(sec);
+    }
+
+    // ==================== TEAM FILTER INPUT LISTENERS ====================
+    document.getElementById('team-search-input').addEventListener('input', renderFullTeam);
+    document.getElementById('team-pole-filter').addEventListener('change', renderFullTeam);
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCarousel();
+      renderBacteria();
+      renderHomeTeam();
+      renderNewsFilters();
+      renderNewsGrid();
+      renderPartners();
+      renderTeamFilters();
+      renderFullTeam();
+      observeReveals();
+      observeCounters();
+      lucide.createIcons();
+      initThreeBacteria();
+    });
+  </script>
+</body>
+</html>
